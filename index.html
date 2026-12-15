@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EDEN Terminal — бесплатный тест: сначала виртуальные деньги, реальные только после доказательств</title>
+<meta name="description" content="EDEN Terminal ведёт каждую стратегию по воронке: виртуальный счёт, допуск, демо Bybit, ваш реальный счёт. Весь журнал сделок открыт, включая убытки. Бесплатный тест без реальных денег.">
+<meta name="theme-color" content="#0a0b0a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EDEN Terminal — бесплатный тест">
+<meta property="og:description" content="Сначала виртуальные деньги. Реальные — только после доказательств. Последние 50 сделок каждой стратегии открыты, с убытками.">
+<meta property="og:url" content="https://edenterminal.xyz/">
+<meta property="og:site_name" content="EDEN Terminal">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://edenterminal.xyz/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://edenterminal.xyz/img/og.png">
+<link rel="canonical" href="https://edenterminal.xyz/">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="landing.css">
+<script>document.documentElement.className="js"</script>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<!-- ============================== HEADER ============================== -->
+<header class="top" id="top-bar">
+  <a class="brand" href="#top" aria-label="EDEN Terminal">
+    <img src="img/favicon.svg" alt="" width="30" height="30"><span><b>EDEN</b> Terminal</span>
+  </a>
+  <nav class="nav" aria-label="Разделы">
+    <a href="#funnel">Воронка</a>
+    <a href="#gate">Допуск</a>
+    <a href="#proof">Пруфы</a>
+    <a href="#safety">Защита</a>
+    <a href="#faq">Вопросы</a>
+  </nav>
+  <a class="btn btn-sm magnet" href="#apply" data-track="cta_header">Бесплатный тест</a>
+</header>
+
+<main id="top">
+
+<!-- ============================== HERO ============================== -->
+<section class="hero" id="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <i class="orb o1" data-speed="0.10"></i><i class="orb o2" data-speed="-0.06"></i><i class="grid" data-speed="0.04"></i>
+  </div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow rv" data-rv="up"><span class="dot"></span>EDEN Terminal · бесплатный тест</p>
+      <h1 class="split">
+        <span class="line"><span>Сначала виртуальные деньги.</span></span>
+        <span class="line"><span>Реальные&nbsp;— только после <em>доказательств</em>.</span></span>
+      </h1>
+      <p class="lead rv" data-rv="up" data-d="260">
+        EDEN Terminal проводит каждую стратегию по воронке: <b>виртуальный счёт → допуск → демо Bybit → ваш реальный счёт</b>.
+        Журнал сделок открыт целиком, и плюсы, и минусы. Ниже последние 50 сделок каждой стратегии, без отбора.
+      </p>
+      <div class="cta-row rv" data-rv="up" data-d="380">
+        <a class="btn btn-lg magnet" href="#apply" data-track="cta_hero">Получить бесплатный тест <span class="arr">→</span></a>
+        <a class="btn btn-ghost btn-lg" href="#proof" data-track="cta_hero_proof">Смотреть сделки <span class="arr">↓</span></a>
+      </div>
+      <p class="micro rv" data-rv="up" data-d="460">Для теста не нужны реальные деньги. Прошлые результаты не гарантируют будущих.</p>
+    </div>
+
+    <div class="hero-visual" aria-label="Три счёта терминала">
+      <div class="acc acc-virt" data-depth="1">
+        <div class="acc-h"><span class="pill virt">Виртуальный</span><small>денег нет · комиссия и проскальзывание есть</small></div>
+        <div class="acc-n n"><span data-bind="funnel.virtual.trades" data-fmt="int" data-count>39 349</span></div>
+        <div class="acc-s">закрытых сделок в журнале</div>
+        <div class="mini-tape" id="heroTape" aria-hidden="true"></div>
+      </div>
+      <div class="acc acc-demo" data-depth="2">
+        <div class="acc-h"><span class="pill demo">Демо Bybit</span><small>настоящая биржа · деньги ненастоящие</small></div>
+        <div class="acc-n n"><span data-bind="funnel.demo.trades" data-fmt="int" data-count>126</span></div>
+        <div class="acc-s">сделок с биржевыми стопами</div>
+      </div>
+      <div class="acc acc-real" data-depth="3">
+        <div class="acc-h"><span class="pill real">Реальный</span><small>решение принимаете вы</small></div>
+        <div class="acc-n n"><span data-bind="funnel.real.trades" data-fmt="int" data-count>114</span></div>
+        <div class="acc-s">сделок на маленьких суммах</div>
+      </div>
+      <svg class="flow-line" viewBox="0 0 400 520" aria-hidden="true"><path d="M60 70 C 330 120, 70 250, 330 300 S 120 430, 300 470" /></svg>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <ul class="stats" aria-label="Цифры терминала на дату выгрузки">
+      <li class="rv" data-rv="up" data-d="100"><b class="n" data-bind="funnel.signals" data-fmt="int" data-count>150 505</b><span>сигналов записано в журнал</span></li>
+      <li class="rv" data-rv="up" data-d="200"><b class="n" data-bind="funnel.coins" data-fmt="int" data-count>100</b><span>монет под сканом каждые 30 секунд</span></li>
+      <li class="rv" data-rv="up" data-d="300"><b class="n" data-bind="funnel.virtual.trades" data-fmt="int" data-count>39 349</b><span>виртуальных сделок с издержками биржи</span></li>
+      <li class="rv warn" data-rv="up" data-d="400"><b class="n"><span data-bind="funnel.gate.ready" data-count>0</span> из <span data-bind="funnel.gate.horizons">8</span></b><span>горизонтов допущены к реальным деньгам</span></li>
+    </ul>
+    <p class="asof">Данные выгружены из журналов терминала <b data-bind="generated_at" data-fmt="date">15 декабря 2026</b>. Время сделок на странице показано в часовом поясе вашего устройства.</p>
+  </div>
+</section>
+
+<!-- ============================== TAPE ============================== -->
+<section class="tape" aria-label="Строки журнала сделок">
+  <p class="tape-cap wrap">Настоящие строки журнала. Плюсы и минусы идут вперемешку, как в жизни.</p>
+  <div class="tape-row" data-dir="1"><div class="tape-track" id="tapeA"></div></div>
+  <div class="tape-row" data-dir="-1"><div class="tape-track" id="tapeB"></div></div>
+</section>
+
+<!-- ============================== PROBLEM ============================== -->
+<section class="sec" id="problem">
+  <div class="wrap">
+    <header class="sec-h">
+      <p class="eyebrow rv" data-rv="up">Зачем нужна воронка</p>
+      <h2 class="rv" data-rv="up" data-d="80">Три способа потерять деньги раньше, чем поймёшь, что стратегия не работает</h2>
+    </header>
+    <div class="cards3">
+      <article class="card tilt rv" data-rv="left">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 9l7-6 7 6M5 15l7 6 7-6"/></svg></span>
+        <h3>Вход реальными деньгами «на глаз»</h3>
+        <p>Идея выглядит убедительно на графике. Проверка на истории и на виртуальном счёте стоит ноль, а ошибка на реальном счёте стоит депозита.</p>
+      </article>
+      <article class="card tilt rv" data-rv="up" data-d="120">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <h3>Победы по памяти</h3>
+        <p>Плюсы запоминаются, минусы забываются. Журнал считает всё подряд: каждая сделка, каждая комиссия, каждый стоп.</p>
+      </article>
+      <article class="card tilt rv" data-rv="right" data-d="240">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/><path d="M4 20h16"/></svg></span>
+        <h3>Ручные выходы в чужой статистике</h3>
+        <p>Закрыл плюс пораньше, минус подержал, и «стратегия работает». EDEN считает отдельно, что сделали правила и что сделали вы. Ниже это видно на цифрах.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FUNNEL (pinned) ============================== -->
+<section class="funnel" id="funnel" data-funnel aria-label="Воронка терминала">
+  <div class="funnel-pin">
+    <div class="wrap funnel-grid">
+      <div class="funnel-side">
+        <p class="eyebrow">Воронка EDEN</p>
+        <h2>Путь сделки от виртуальной до реальной</h2>
+        <ol class="rail" id="rail">
+          <li data-k="0"><i>1</i><span>Сканер</span></li>
+          <li data-k="1"><i>2</i><span>Виртуальный счёт</span></li>
+          <li data-k="2"><i>3</i><span>Допуск</span></li>
+          <li data-k="3"><i>4</i><span>Демо Bybit</span></li>
+          <li data-k="4"><i>5</i><span>Реальный счёт</span></li>
+        </ol>
+        <p class="hint">Прокрутите вниз: воронка пройдёт все пять шагов.</p>
+      </div>
+
+      <div class="stages" id="stages">
+        <article class="stage st-scan" data-s="0">
+          <header><span class="pill neutral">Шаг 1 · Сканер</span></header>
+          <h3>Каждые 30 секунд — по всем монетам</h3>
+          <p>Терминал разбирает <b data-bind="funnel.coins" data-fmt="int">100</b> монет на 8 горизонтах и по правилам Школы и Книги. Каждый сигнал, который он выдал, записан в журнал: <b data-bind="funnel.signals" data-fmt="int">150 505</b> с 29 октября.</p>
+          <div class="viz viz-dots" id="vizDots" aria-hidden="true"></div>
+          <ul class="chips"><li><b class="n" data-bind="funnel.coins" data-fmt="int">100</b> монет</li><li><b class="n">30</b> секунд цикл</li><li><b class="n" data-bind="funnel.signals" data-fmt="int">150 505</b> сигналов</li></ul>
+        </article>
+
+        <article class="stage st-virt" data-s="1">
+          <header><span class="pill virt">Шаг 2 · Виртуальный счёт</span></header>
+          <h3>Сигналы торгуются без денег, но с издержками биржи</h3>
+          <p>Каждый сигнал открывается виртуально по живым ценам, с комиссией Bybit и проскальзыванием. Денег нет, издержки есть: результат не приукрашен.</p>
+          <div class="viz viz-feed" id="vizFeed" aria-hidden="true"><div class="feed-track"></div></div>
+          <ul class="chips"><li><b class="n" data-bind="funnel.virtual.trades" data-fmt="int">39 349</b> закрытых сделок</li><li><b class="n" data-bind="funnel.virtual.winrate" data-fmt="pct">33%</b> в плюсе</li><li>с <b data-bind="funnel.virtual.since" data-fmt="dm">30 октября</b></li></ul>
+        </article>
+
+        <article class="stage st-gate" data-s="2">
+          <header><span class="pill gate">Шаг 3 · Допуск</span></header>
+          <h3>Дальше проходит только то, что выдержало пять проверок</h3>
+          <p>Бэктест не меньше 180 дней и плюс и на обучении, и на проверке. Не меньше 30 виртуальных сделок. Profit factor от 1,3. Средний результат от +0,10R. Просадка до 15%. <b>Закрытия вручную в зачёт не идут.</b></p>
+          <div class="viz viz-checks" id="vizChecks" aria-hidden="true"></div>
+          <ul class="chips"><li class="bad"><b class="n"><span data-bind="funnel.gate.ready">0</span> из <span data-bind="funnel.gate.horizons">8</span></b> допущены</li><li><b class="n" id="bestPassed">4 из 5</b> проверок у лучшего</li></ul>
+        </article>
+
+        <article class="stage st-demo" data-s="3">
+          <header><span class="pill demo">Шаг 4 · Демо Bybit</span></header>
+          <h3>Настоящая биржа на ненастоящие деньги</h3>
+          <p>Те же ордера уходят на биржу: проверяем исполнение, стоп на бирже, задержки. Виртуальная позиция может стать <b>предложением</b>, которое вы подтверждаете сами. Это не сигнал на прибыль: тест показал, что вход вслед за плюсом не лучше случайного. Поэтому решение за вами.</p>
+          <div class="viz viz-flow" aria-hidden="true">
+            <div class="node">Предложение<small>из виртуальной позиции</small></div><i class="wire"></i>
+            <div class="node you">Вы подтверждаете<small>кнопкой, не автоматом</small></div><i class="wire"></i>
+            <div class="node">Ордер на бирже<small>со стопом сразу</small></div>
+          </div>
+          <ul class="chips" data-optional><li><b class="n" data-bind="funnel.demo.trades" data-fmt="int">126</b> сделок на демо</li><li data-bind="funnel.demo.span">30 окт — 2 ноя</li></ul>
+        </article>
+
+        <article class="stage st-real" data-s="4">
+          <header><span class="pill real">Шаг 5 · Реальный счёт</span></header>
+          <h3>Решение всегда за вами</h3>
+          <p>Ключ без права вывода. Стоп уходит на биржу вместе со входом. Дневной лимит потерь задаёте вы. Автоторговля выключена, пока вы сами её не включите. Результат реального счёта мы показываем так же открыто, как всё остальное.</p>
+          <div class="viz viz-shield" aria-hidden="true">
+            <svg viewBox="0 0 120 140"><path class="sh" d="M60 8 L108 26 V68 C108 102 84 124 60 132 C36 124 12 102 12 68 V26 Z"/><path class="ck" d="M38 70 l16 16 l30 -34"/></svg>
+            <ul><li>Ключ без Withdraw</li><li>Стоп на бирже</li><li>Дневной лимит</li><li>«Закрыть всё» одной кнопкой</li></ul>
+          </div>
+          <ul class="chips" data-optional><li><b class="n" data-bind="funnel.real.trades" data-fmt="int">114</b> сделок автора</li><li>итог <b class="n" data-bind="funnel.real.net" data-fmt="usdt" data-signed>−52,69 USDT</b></li></ul>
+        </article>
+      </div>
+    </div>
+    <div class="funnel-bar" aria-hidden="true"><i id="funnelBar"></i></div>
+  </div>
+</section>
+
+<!-- ============================== GATE ============================== -->
+<section class="sec sec-alt" id="gate">
+  <div class="wrap">
+    <header class="sec-h">
+      <p class="eyebrow rv" data-rv="up">Допуск к реальным деньгам · сегодня</p>
+      <h2 class="rv" data-rv="up" data-d="80"><span data-bind="funnel.gate.ready">0</span> из <span data-bind="funnel.gate.horizons">8</span>. Терминал сам не пустил ни один горизонт на реальный счёт</h2>
+      <p class="sub rv" data-rv="up" data-d="160">Это не поломка, а смысл продукта. Скальпы на 60 днях и на году дали минус после издержек. Ближе всех «Позиция 1D»: четыре проверки из пяти, но бэктест не набрал статистической значимости. Пока проверка не пройдена, реальные деньги туда не идут.</p>
+    </header>
+    <div class="gate-grid" id="gateGrid"></div>
+    <p class="note rv" data-rv="up">Пороги: <span id="gateThr"></span>. Считается тем же модулем «Готовность к реалу», что в терминале.</p>
+  </div>
+</section>
+
+<!-- ============================== PROOF ============================== -->
+<section class="sec" id="proof">
+  <div class="wrap">
+    <header class="sec-h">
+      <p class="eyebrow rv" data-rv="up">Пруфы</p>
+      <h2 class="rv" data-rv="up" data-d="80">Последние 50 сделок каждой стратегии. Без отбора</h2>
+      <p class="sub rv" data-rv="up" data-d="160">Выгрузка из вкладки «История торгов»: <b data-bind="totals.strategiesText">52 стратегии</b>, <b data-bind="totals.tradesText">1 512 сделок</b>. Рядом с каждым окном «последние 50» стоит вся история, потому что короткое окно легко выглядит лучше, чем есть на самом деле.</p>
+    </header>
+
+    <div class="ex" id="explorer">
+      <div class="ex-groups" id="exGroups" role="tablist" aria-label="Группы стратегий"></div>
+      <p class="ex-line" id="exLine"></p>
+      <div class="ex-cards" id="exCards"></div>
+      <div class="ex-detail" id="exDetail" aria-live="polite"></div>
+    </div>
+
+    <p class="note rv" data-rv="up">
+      Как читать. Результат сделки — после комиссий и проскальзывания (фандинг в виртуальные не входит); на демо и реальном счёте — по отчёту Bybit. Сумма виртуальных счетов зависит от выбранных размеров позиций, поэтому сравнивайте долю прибыльных, profit factor и средний R. «Вручную» — закрыл оператор: в проверке допуска такие сделки не учитываются.
+    </p>
+  </div>
+</section>
+
+<!-- ============================== TRUTH ============================== -->
+<section class="sec sec-alt" id="truth">
+  <div class="wrap">
+    <header class="sec-h">
+      <p class="eyebrow rv" data-rv="up">Что показывают цифры</p>
+      <h2 class="rv" data-rv="up" data-d="80">Чем строже счёт, тем меньше плюсов. Терминал считает строго</h2>
+      <p class="sub rv" data-rv="up" data-d="160" id="truthSub"></p>
+    </header>
+    <div class="waterfall" id="waterfall"></div>
+    <div class="cards3 truth-cards">
+      <article class="card rv" data-rv="up"><h3>Это не обещание дохода</h3><p>Мы не продаём «сигналы, которые приносят деньги». Мы продаём способ узнать на своих сделках, есть ли у стратегии преимущество, прежде чем оно будет стоить денег.</p></article>
+      <article class="card rv" data-rv="up" data-d="120"><h3>Минус — тоже результат</h3><p>Стратегия без преимущества — нормальная находка. Она стоила вам ноль, а не депозит. Именно для этого в воронке есть виртуальный счёт и допуск.</p></article>
+      <article class="card rv" data-rv="up" data-d="240"><h3>Свой результат считаете сами</h3><p>В тесте вы запускаете те же стратегии на своём виртуальном счёте и смотрите ту же «Историю торгов»: фильтры, периоды, выгрузка в таблицу.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SCREENS ============================== -->
+<section class="sec" id="screens">
+  <div class="wrap">
+    <header class="sec-h">
+      <p class="eyebrow rv" data-rv="up">Терминал изнутри</p>
+      <h2 class="rv" data-rv="up" data-d="80">Так выглядит рабочий экран</h2>
+      <p class="sub rv" data-rv="up" data-d="160">Скриншоты настоящего терминала от 30 ноября 2026, данные на них устарели: актуальные цифры выше.</p>
+    </header>
+    <div class="shots">
+      <figure class="shot" data-shot>
+        <div class="shot-frame"><img src="img/terminal-ready.jpg" alt="Экран «Готовность к реалу»: проверки по каждому горизонту" loading="lazy" width="2000" height="1125"></div>
+        <figcaption><b>Готовность к реалу.</b> По каждому горизонту: бэктест, виртуальные сделки, profit factor, просадка, и итог проверки.</figcaption>
+      </figure>
+      <figure class="shot" data-shot>
+        <div class="shot-frame"><img src="img/terminal-virtual.jpg" alt="Экран виртуального счёта с цепочкой «бэктест, виртуальный счёт, демо»" loading="lazy" width="2000" height="1125"></div>
+        <figcaption><b>Виртуальный счёт.</b> Результат каждой стратегии на истории, на виртуальном счёте и на демо в одной таблице.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SAFETY ============================== -->
+<section class="sec sec-alt" id="safety">
+  <div class="wrap">
+    <header class="sec-h">
+      <p class="eyebrow rv" data-rv="up">Защита реальных денег</p>
+      <h2 class="rv" data-rv="up" data-d="80">Когда доходит до реального счёта, работают ограничители</h2>
+    </header>
+    <div class="cards3 safety">
+      <article class="card tilt rv" data-rv="up"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v4M15 12v3"/></svg></span><h3>Ключ без права вывода</h3><p>Терминал не примет ключ Bybit, у которого включён вывод средств, и проверяет это при каждом чтении счёта.</p></article>
+      <article class="card tilt rv" data-rv="up" data-d="80"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><h3>Стоп уходит с входом</h3><p>Стоп-лосс отправляется на биржу вместе с ордером на вход, а не живёт только в окне терминала.</p></article>
+      <article class="card tilt rv" data-rv="up" data-d="160"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg></span><h3>Ступенчатый стоп убытка</h3><p>Убыток 5% маржи позиции закрывает половину, 7% закрывает ещё часть, 30% закрывает остаток. Без «ещё немного подержу».</p></article>
+      <article class="card tilt rv" data-rv="up" data-d="240"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v9l5 3"/><circle cx="12" cy="12" r="9"/></svg></span><h3>Дневной лимит потерь</h3><p>Лимит задаёте вы. Когда он достигнут, новые входы на день останавливаются.</p></article>
+      <article class="card tilt rv" data-rv="up" data-d="320"><span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9l6 6M15 9l-6 6"/></svg></span><h3>«Закрыть всё» одной кнопкой</h3><p>Закрывает позиции и останавливает входы. Кнопка всегда на виду, на любой странице терминала.</p></article>
+      <article class="card tilt rv" data-rv="up" data-d="400"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span><h3>Автоторговля выключена по умолчанию</h3><p>На реальном счёте входите вы. Бот не откроет позицию, пока вы сами не включите это.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== TEST ============================== -->
+<section class="sec" id="test">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow rv" data-rv="up">Что вы получите</p>
+      <h2 class="rv" data-rv="up" data-d="80">Бесплатный тест: проверьте процесс на себе</h2>
+      <ul class="ticks">
+        <li class="rv" data-rv="left" data-d="120"><b>Виртуальный счёт</b> со всеми стратегиями: Школа, Книга, горизонты, Форекс, металлы, акции.</li>
+        <li class="rv" data-rv="left" data-d="200"><b>«История торгов»</b> по стратегиям и периодам, с выгрузкой в таблицу.</li>
+        <li class="rv" data-rv="left" data-d="280"><b>«Готовность к реалу»</b>: допуск, который сам скажет, заслужила ли стратегия реальные деньги.</li>
+        <li class="rv" data-rv="left" data-d="360"><b>Демо Bybit</b>: настоящая биржа, ненастоящие деньги, свой демо-ключ.</li>
+        <li class="rv" data-rv="left" data-d="440"><b>«Объяснить сигнал»</b>: почему он появился, где стоп и сколько вы рискуете.</li>
+      </ul>
+    </div>
+    <div class="fit rv" data-rv="right" data-d="200">
+      <div class="fit-col yes"><h3>Подойдёт, если вы</h3><ul><li>торгуете или хотите торговать крипто-фьючерсы</li><li>хотите видеть честную статистику, а не красивую</li><li>готовы услышать, что стратегия не работает</li></ul></div>
+      <div class="fit-col no"><h3>Не подойдёт, если вы</h3><ul><li>ищете сигналы «с гарантией дохода»</li><li>хотите сразу запускать автоматику на реальные деньги</li><li>не готовы ставить стоп</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FAQ ============================== -->
+<section class="sec sec-alt" id="faq">
+  <div class="wrap narrow">
+    <header class="sec-h">
+      <p class="eyebrow rv" data-rv="up">Вопросы</p>
+      <h2 class="rv" data-rv="up" data-d="80">Честные ответы на неудобные вопросы</h2>
+    </header>
+    <div class="faq">
+      <details class="rv" data-rv="up"><summary>Это сигналы, которые приносят деньги?</summary><p>Нет, и мы этого не обещаем. На дату выгрузки допуск к реальным деньгам прошли <b><span data-bind="funnel.gate.ready">0</span> из <span data-bind="funnel.gate.horizons">8</span></b> горизонтов, а в плюсе за всю историю по своим правилам <b data-bind="truth.all">3 из 30</b> стратегий. Всё это видно в пруфах выше. Терминал нужен, чтобы проверять идеи без риска, а не чтобы обещать доход.</p></details>
+      <details class="rv" data-rv="up" data-d="60"><summary>Зачем мне терминал, который показывает минусы?</summary><p>Чтобы вы узнавали о них на виртуальных деньгах, а не на своих. Стратегия без преимущества — частая находка, и дешевле всего её найти до реального входа.</p></details>
+      <details class="rv" data-rv="up" data-d="120"><summary>Почему у «Школы» последние 50 сделок выглядят лучше, чем вся история?</summary><p>Потому что в этих сделках много ручных закрытий: оператор закрывал позиции сам. Терминал считает их отдельно и в допуск не засчитывает. Рядом с окном «последние 50» мы показываем, что дали одни только правила. Эта строка в таблицах не случайна.</p></details>
+      <details class="rv" data-rv="up" data-d="180"><summary>Что нужно для теста?</summary><p>Оставить заявку и написать нам в Telegram. Виртуальный счёт работает без ключей биржи и без реальных денег. Демо Bybit подключается по вашему демо-ключу: деньги там ненастоящие.</p></details>
+      <details class="rv" data-rv="up" data-d="240"><summary>Что с моими деньгами и ключами?</summary><p>Для теста реальные деньги не нужны. Если позже подключите реальный счёт, терминал принимает только ключ без права вывода: ключ с правом Withdraw он отклоняет.</p></details>
+      <details class="rv" data-rv="up" data-d="300"><summary>Сколько это стоит после теста?</summary><p>Тест бесплатный и ни к чему не обязывает. Если вы решите продолжить, условия назовём заранее и в личной переписке, до любых платежей.</p></details>
+      <details class="rv" data-rv="up" data-d="360"><summary>Это финансовая рекомендация?</summary><p>Нет. Терминал — инструмент проверки. Торговля криптовалютой и деривативами связана с риском потери всех вложенных средств. Решения вы принимаете сами.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== APPLY ============================== -->
+<section class="sec apply" id="apply">
+  <div class="apply-bg" aria-hidden="true"><i data-speed="0.08"></i></div>
+  <div class="wrap two">
+    <div class="apply-copy">
+      <p class="eyebrow rv" data-rv="up">Бесплатный тест EDEN Terminal</p>
+      <h2 class="rv" data-rv="up" data-d="80">Проверьте воронку на себе, пока это ничего не стоит</h2>
+      <p class="lead rv" data-rv="up" data-d="160">Оставьте заявку: напишем вам в Telegram, откроем доступ и покажем, как пройти путь от виртуальной сделки до решения о реальном счёте.</p>
+      <ul class="mini-ticks rv" data-rv="up" data-d="240"><li>Набираем 50 участников теста</li><li>Реальные деньги не нужны</li><li>Ответ придёт в Telegram</li></ul>
+    </div>
+
+    <form class="form rv" data-rv="right" id="leadForm" novalidate autocomplete="on">
+      <label class="f"><span>Как вас зовут</span><input name="name" type="text" required maxlength="60" autocomplete="given-name" placeholder="Имя"></label>
+      <label class="f"><span>Telegram или телефон</span><input name="contact" type="text" required maxlength="80" autocomplete="off" placeholder="@username или +7…"></label>
+      <div class="f-row">
+        <label class="f"><span>Опыт в трейдинге</span>
+          <select name="experience"><option>Пока нет</option><option>До года</option><option>1–3 года</option><option>Больше 3 лет</option></select></label>
+        <label class="f"><span>Что хотите проверить</span>
+          <select name="goal"><option>Готовые стратегии терминала</option><option>Свою стратегию</option><option>Просто посмотреть</option></select></label>
+      </div>
+      <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="chk"><input name="consent" type="checkbox" required><span>Согласен(на) на обработку контактов для связи по тесту. Понимаю, что результаты прошлых сделок не гарантируют будущих.</span></label>
+      <button class="btn btn-lg btn-block magnet" type="submit" data-track="form_submit">Получить бесплатный тест <span class="arr">→</span></button>
+      <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+      <div class="done" id="formDone" hidden>
+        <b>Заявка готова.</b>
+        <p>Осталось одно действие: откройте Telegram и нажмите «Отправить», так мы получим сообщение.</p>
+        <a class="btn btn-lg btn-block" id="tgLink" href="#" target="_blank" rel="noopener">Открыть Telegram <span class="arr">→</span></a>
+        <button class="linklike" type="button" id="copyMsg">Скопировать текст заявки</button>
+      </div>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="brand" href="#top"><img src="img/favicon.svg" alt="" width="26" height="26"><span><b>EDEN</b> Terminal</span></a>
+      <nav class="foot-nav" aria-label="Подвал"><a href="#funnel">Воронка</a><a href="#proof">Пруфы</a><a href="#faq">Вопросы</a><a id="tgFoot" href="https://t.me/mikky_bt" target="_blank" rel="noopener">Telegram</a></nav>
+    </div>
+    <p class="risk"><b>Предупреждение о рисках.</b> Торговля криптовалютой и деривативами с кредитным плечом связана с высоким риском потери всех вложенных средств. Страница не является индивидуальной инвестиционной рекомендацией и не обещает доход. Результаты виртуальных сделок получены без реальных денег и могут отличаться от реальных из-за проскальзывания, ликвидности и задержек. Прошлые результаты не гарантируют будущих. Реальный счёт Bybit в таблицах — счёт автора терминала на маленьких суммах.</p>
+    <p class="fine"><span id="legalLinks"></span>Данные на странице выгружены скриптом из журналов терминала и не редактировались вручную. <button class="linklike" id="motionToggle" type="button">Анимации: полные</button></p>
+  </div>
+</footer>
+
+<div class="sticky-cta" id="stickyCta"><a class="btn btn-block" href="#apply" data-track="cta_sticky">Получить бесплатный тест <span class="arr">→</span></a></div>
+
+<noscript><p class="nojs">Для просмотра сделок нужен JavaScript. Заявку можно отправить напрямую: <a href="https://t.me/mikky_bt">t.me/mikky_bt</a>.</p></noscript>
+
+<script src="config.js"></script>
+<script src="proof.js"></script>
+<script src="landing.js"></script>
+</body>
+</html>

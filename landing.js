@@ -1,0 +1,619 @@
+/* EDEN Terminal landing. No libraries, no network calls of its own (unless config.js names an endpoint).
+   Data: window.EDEN_PROOF from proof.js (scripts/build_landing_proof.py). Settings: window.EDEN_LANDING from config.js. */
+(function () {
+  "use strict";
+  var D = window.EDEN_PROOF, CFG = window.EDEN_LANDING || {};
+  var root = document.documentElement;
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; };
+  var NBSP = " ", MINUS = "−";
+  var MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+  var MON = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+
+  /* ---------- formatting ---------- */
+  function num(x, d) {
+    if (x == null || !isFinite(x)) return "—";
+    var p = Math.abs(x).toFixed(d == null ? 0 : d).split(".");
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+    var zero = +Math.abs(x).toFixed(d == null ? 0 : d) === 0;
+    return (x < 0 && !zero ? MINUS : "") + p.join(",");
+  }
+  function signed(x, d) { return x == null || !isFinite(x) ? "—" : (x > 0 ? "+" : "") + num(x, d); }
+  function cls(x) { return x > 0 ? "up" : x < 0 ? "dn" : "zero"; }
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+  function dateLong(ts) { var d = new Date(ts * 1000); return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+  function dm(ts) { var d = new Date(ts * 1000); return d.getDate() + " " + MONTHS[d.getMonth()]; }
+  function dmShort(ts) { var d = new Date(ts * 1000); return d.getDate() + " " + MON[d.getMonth()]; }
+  function stamp(ts) { var d = new Date(ts * 1000); return two(d.getDate()) + "." + two(d.getMonth() + 1) + " " + two(d.getHours()) + ":" + two(d.getMinutes()); }
+  function hold(min) {
+    if (min == null) return "—";
+    if (min < 60) return min + " мин";
+    if (min < 1440) return (min / 60).toFixed(1).replace(".", ",") + " ч";
+    return (min / 1440).toFixed(1).replace(".", ",") + " дн";
+  }
+  function plural(n, a, b, c) { var m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : (m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function pct(x) { return x == null ? "—" : num(x, 0) + "%"; }
+  function money(x, unit) { return signed(x, 2) + NBSP + unit; }
+
+  /* ---------- analytics hooks: only talk to tags the owner has put on the page ---------- */
+  function track(name, params) {
+    try {
+      if (window.dataLayer && window.dataLayer.push) window.dataLayer.push(Object.assign({ event: "eden_" + name }, params || {}));
+      if (typeof window.gtag === "function") window.gtag("event", name, params || {});
+      if (typeof window.fbq === "function") window.fbq(name === "lead" ? "track" : "trackCustom", name === "lead" ? "Lead" : name, params || {});
+      if (typeof window.ym === "function" && CFG.yandexMetrikaId) window.ym(CFG.yandexMetrikaId, "reachGoal", name, params || {});
+    } catch (e) { /* a broken tag must not break the page */ }
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-track]");
+    if (a) track(a.getAttribute("data-track"));
+  });
+
+  /* ---------- motion preference: scroll-driven motion always works; loops that run by themselves can be switched off ---------- */
+  var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var stored = null;
+  try { stored = localStorage.getItem("eden-landing-motion"); } catch (e) { /* private mode */ }
+  var calm = stored ? stored === "calm" : mq.matches;
+  function applyMotion() {
+    root.classList.toggle("calm", calm);
+    var b = $("#motionToggle");
+    if (b) b.textContent = "Анимации: " + (calm ? "спокойные" : "полные");
+  }
+  applyMotion();
+  var mt = $("#motionToggle");
+  if (mt) mt.addEventListener("click", function () {
+    calm = !calm;
+    try { localStorage.setItem("eden-landing-motion", calm ? "calm" : "full"); } catch (e) { /* ignore */ }
+    applyMotion();
+  });
+
+  if (!D) { root.classList.remove("js"); root.classList.add("no-js"); return; }
+
+  /* ---------- derived numbers ---------- */
+  var ALL = [];
+  D.groups.forEach(function (g) { g.strategies.forEach(function (s) { s.group = g.key; ALL.push(s); }); });
+  var MIN_N = 20;
+  var solid = ALL.filter(function (s) { return s.n >= MIN_N; });
+  var count = function (arr, f) { return arr.filter(f).length; };
+  var F = D.funnel;
+  var truth = {
+    total: solid.length,
+    recent: count(solid, function (s) { return s.recent.net > 0; }),
+    rules: count(solid, function (s) { return s.rules.n > 0 && s.rules.net > 0; }),
+    all: count(solid, function (s) { return s.all_rules.n > 0 && s.all_rules.net > 0; })
+  };
+  var nTrades = ALL.reduce(function (a, s) { return a + s.trades.length; }, 0);
+  var best = D.gate.horizons.slice().sort(function (a, b) { return b.passed - a.passed; })[0];
+  var B = {
+    generated_at: D.generated_at,
+    funnel: {
+      coins: F.coins, signals: F.signals,
+      virtual: { trades: F.virtual.trades, since: F.virtual.since, winrate: F.virtual.wins / F.virtual.trades * 100 },
+      gate: F.gate,
+      demo: F.demo ? { trades: F.demo.trades, span: dmShort(F.demo.since) + " — " + dmShort(F.demo.until) } : null,
+      real: F.real
+    },
+    totals: {
+      strategiesText: ALL.length + NBSP + plural(ALL.length, "стратегия", "стратегии", "стратегий"),
+      tradesText: num(nTrades) + NBSP + plural(nTrades, "сделка", "сделки", "сделок")
+    },
+    truth: { all: truth.all + " из " + truth.total }
+  };
+  function get(path) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, B); }
+  var FMT = {
+    int: function (x) { return num(x, 0); }, pct: function (x) { return pct(x); }, date: dateLong, dm: dm,
+    usdt: function (x) { return money(x, "USDT"); }
+  };
+  $$("[data-bind]").forEach(function (el) {
+    var v = get(el.getAttribute("data-bind"));
+    if (v == null) { var host = el.closest("[data-optional]"); if (host) host.hidden = true; return; }
+    var f = FMT[el.getAttribute("data-fmt")] || function (x) { return String(x); };
+    el._target = typeof v === "number" ? v : null;
+    el._fmt = f;
+    el.textContent = f(v);
+    if (el.hasAttribute("data-signed") && typeof v === "number") el.classList.add(cls(v));
+  });
+  var bp = $("#bestPassed");
+  if (bp && best) bp.textContent = best.passed + " из " + best.checks.length;
+
+  /* ---------- reveal on scroll ---------- */
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var el = en.target;
+      io.unobserve(el);
+      if (el.hasAttribute("data-d")) el.style.setProperty("--d", el.getAttribute("data-d") + "ms");
+      el.classList.add("in");
+      $$("[data-count]", el).concat(el.hasAttribute("data-count") ? [el] : []).forEach(countUp);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -7% 0px" }) : null;
+  function watch(el) { if (io) io.observe(el); else el.classList.add("in"); }
+  $$(".rv").forEach(watch);
+
+  function countUp(el) {
+    if (el._done || el._target == null || el._target === 0) return;
+    el._done = true;
+    var to = el._target, t0 = performance.now(), dur = 1500;
+    (function step(now) {
+      var k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = el._fmt(k === 1 ? to : to * e);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  /* counters that sit outside a .rv block (the account cards of the hero) */
+  $$("[data-count]").forEach(function (el) { if (!el.closest(".rv")) { var h = el.closest(".acc") || el; h._c = h._c || []; h._c.push(el); } });
+  setTimeout(function () { $$(".acc [data-count]").forEach(countUp); }, 500);
+
+  /* ---------- hero ---------- */
+  var hero = $("#hero"), visual = $(".hero-visual");
+  requestAnimationFrame(function () { requestAnimationFrame(function () { hero.classList.add("go"); }); });
+  var recentAll = [];
+  ALL.forEach(function (s) { s.trades.forEach(function (t) { recentAll.push({ t: t, s: s }); }); });
+  recentAll.sort(function (a, b) { return b.t[0] - a.t[0]; });
+  (function heroTape() {
+    var box = $("#heroTape"); if (!box) return;
+    var rows = recentAll.filter(function (x) { return x.s.group === "crypto"; }).slice(0, 44).reverse();
+    box.innerHTML = rows.map(function (x, i) {
+      var r = x.t[4] == null ? 0.5 : clamp(Math.abs(x.t[4]), 0.15, 1.6) / 1.6;
+      return '<i class="' + (x.t[3] > 0 ? "" : "l") + '" style="--i:' + i + ";height:" + Math.round(22 + r * 78) + '%"></i>';
+    }).join("");
+  })();
+  var fine = window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if (fine && visual) {
+    hero.addEventListener("pointermove", function (e) {
+      var r = hero.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      visual.style.setProperty("--ry", (x * 16).toFixed(2) + "deg");
+      visual.style.setProperty("--rx", (-y * 12).toFixed(2) + "deg");
+    });
+    hero.addEventListener("pointerleave", function () { visual.style.setProperty("--ry", "0deg"); visual.style.setProperty("--rx", "0deg"); });
+  }
+
+  /* ---------- tilt cards, magnetic buttons ---------- */
+  if (fine) {
+    $$(".card").forEach(function (c) {
+      c.addEventListener("pointermove", function (e) {
+        var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        c.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+        if (c.classList.contains("tilt") && c.classList.contains("in")) {
+          c.style.transition = "transform .12s linear,border-color .3s";
+          c.style.transform = "perspective(900px) rotateX(" + ((0.5 - y) * 7).toFixed(2) + "deg) rotateY(" + ((x - 0.5) * 9).toFixed(2) + "deg) translateZ(0)";
+        }
+      });
+      c.addEventListener("pointerleave", function () { c.style.transition = ""; c.style.transform = ""; });
+    });
+    $$(".magnet").forEach(function (b) {
+      b.addEventListener("pointermove", function (e) {
+        var r = b.getBoundingClientRect();
+        b.style.transform = "translate(" + ((e.clientX - r.left - r.width / 2) * 0.16).toFixed(1) + "px," + ((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1) + "px)";
+      });
+      b.addEventListener("pointerleave", function () { b.style.transform = ""; });
+    });
+  }
+
+  /* ---------- the tape: real rows of the journal, newest first, nothing left out ---------- */
+  function chip(x) {
+    var t = x.t, s = x.s, w = t[3] > 0;
+    return '<div class="chip ' + (w ? "w" : "l") + '"><span class="sym">' + esc(t[1]) + '</span><span class="sd">' +
+      (t[2] === 1 ? "▲ лонг" : t[2] === 0 ? "▼ шорт" : "") + "</span><small>" + esc(s.label) + '</small><span class="pn">' +
+      signed(t[3], 2) + NBSP + esc(s.unit) + "</span></div>";
+  }
+  var tapes = [];
+  (function buildTape() {
+    var src = recentAll.slice(0, 56), a = [], b = [];
+    src.forEach(function (x, i) { (i % 2 ? b : a).push(x); });
+    [["#tapeA", a], ["#tapeB", b]].forEach(function (p) {
+      var el = $(p[0]); if (!el) return;
+      var html = p[1].map(chip).join("");
+      el.innerHTML = html + html;
+      tapes.push({ el: el, dir: +el.parentNode.getAttribute("data-dir") || 1, x: 0, half: 0 });
+    });
+  })();
+  var tapeOn = false, lastY = window.scrollY, lastT = 0;
+  function tapeTick(now) {
+    if (!tapeOn) { lastT = 0; return; }
+    var dt = lastT ? Math.min(64, now - lastT) : 16; lastT = now;
+    var y = window.scrollY, dy = y - lastY; lastY = y;
+    tapes.forEach(function (tp) {
+      if (!tp.half) tp.half = tp.el.scrollWidth / 2;
+      tp.x += tp.dir * ((calm ? 0 : 0.045 * dt) + dy * 0.55);
+      var m = ((tp.x % tp.half) + tp.half) % tp.half;
+      tp.el.style.transform = "translate3d(" + (-m).toFixed(1) + "px,0,0)";
+    });
+    requestAnimationFrame(tapeTick);
+  }
+  var tapeSec = $(".tape");
+  if (tapeSec && io) new IntersectionObserver(function (en) {
+    var on = en[0].isIntersecting;
+    if (on && !tapeOn) { tapeOn = true; lastY = window.scrollY; requestAnimationFrame(tapeTick); } else if (!on) tapeOn = false;
+  }, { rootMargin: "200px 0px" }).observe(tapeSec);
+
+  /* ---------- funnel: a pinned scene driven by the scroll ---------- */
+  var funnel = $("[data-funnel]"), stages = $$(".stage"), rail = $$("#rail li");
+  var ACC = ["#c6c5bb", "#2fd38d", "#b8a4ff", "#e8853a", "#3987e5"];
+  var isStack = function () { return window.innerWidth <= 900; };
+
+  /* step 1: the grid of coins */
+  var dots = [], lastSweep = -1;
+  (function () {
+    var box = $("#vizDots"); if (!box) return;
+    var n = F.coins || 100, html = "";
+    for (var i = 0; i < n; i++) html += "<i></i>";
+    box.innerHTML = html; dots = $$("i", box);
+    var seed = 7;
+    dots.forEach(function (d) { seed = (seed * 1103515245 + 12345) & 0x7fffffff; d._hit = seed % 9 === 0; });
+  })();
+  /* step 2: the journal's rows */
+  var feedTrack = $(".feed-track"), feedBox = $("#vizFeed");
+  (function () {
+    if (!feedTrack) return;
+    var rows = recentAll.filter(function (x) { return ["crypto", "school", "book", "tradfi"].indexOf(x.s.group) >= 0; }).slice(0, 30);
+    feedTrack.innerHTML = rows.map(function (x) {
+      var t = x.t;
+      return '<div class="feed-row"><b>' + esc(t[1]) + "</b><span>" + (t[2] === 1 ? "▲ лонг" : "▼ шорт") + '</span><span class="tg">' +
+        esc(x.s.label) + '</span><span class="pn ' + cls(t[3]) + '">' + signed(t[3], 2) + "</span></div>";
+    }).join("");
+  })();
+  /* step 3: every horizon against the five checks */
+  var cells = [], rowRes = [];
+  (function () {
+    var box = $("#vizChecks"); if (!box) return;
+    var SHORT = { backtest: "Бэктест", trades: "Сделки", profit_factor: "PF", avg_r: "Ср. R", drawdown: "Просадка" };
+    var TINY = { backtest: "Тест", trades: "Сдел", profit_factor: "PF", avg_r: "R", drawdown: "Прос" };
+    var head = '<div class="chk-row chk-head"><span></span><div class="cells">' +
+      D.gate.horizons[0].checks.map(function (c) { return '<em><span class="lg">' + (SHORT[c.key] || c.key) + '</span><span class="sm">' + (TINY[c.key] || "") + "</span></em>"; }).join("") + "</div><span></span></div>";
+    box.innerHTML = head + D.gate.horizons.map(function (h) {
+      return '<div class="chk-row"><span>' + esc(h.label) + '</span><div class="cells">' +
+        h.checks.map(function (c) { return '<i class="' + (c.ok ? "ok" : "no") + '"></i>'; }).join("") +
+        '</div><span class="v">' + h.passed + " из " + h.checks.length + "</span></div>";
+    }).join("");
+    cells = $$(".cells i", box); rowRes = $$(".chk-row .v", box);
+  })();
+  var flowParts = $$(".viz-flow > *"), shield = $(".viz-shield");
+
+  function viz(i, a) {
+    if (i === 0) {
+      var sweep = Math.round(a * dots.length);
+      if (sweep !== lastSweep) {
+        dots.forEach(function (d, k) { d.className = k < sweep ? (d._hit ? "sc hit" : "sc") : ""; });
+        lastSweep = sweep;
+      }
+    } else if (i === 1 && feedTrack) {
+      var max = Math.max(0, feedTrack.scrollHeight - feedBox.clientHeight);
+      feedTrack.style.transform = "translate3d(0," + (-a * max).toFixed(1) + "px,0)";
+    } else if (i === 2) {
+      var shown = Math.round(a * cells.length), per = cells.length / (rowRes.length || 1);
+      cells.forEach(function (c, k) { c.classList.toggle("show", k < shown); });
+      rowRes.forEach(function (r, k) { r.classList.toggle("show", shown >= (k + 1) * per); });
+    } else if (i === 3) {
+      flowParts.forEach(function (p, k) { p.style.setProperty("--a", clamp(a * flowParts.length * 1.15 - k, 0, 1).toFixed(3)); });
+    } else if (i === 4 && shield) {
+      shield.style.setProperty("--a", clamp(a * 1.7, 0, 1).toFixed(3));
+      shield.style.setProperty("--a2", clamp(a * 2.2 - 0.8, 0, 1).toFixed(3));
+    }
+  }
+  function funnelScroll() {
+    if (!funnel || isStack()) return;
+    var r = funnel.getBoundingClientRect(), total = r.height - window.innerHeight;
+    if (r.bottom < -50 || r.top > window.innerHeight + 50) return;
+    var p = clamp(-r.top / total, 0, 1), N = stages.length, x = p * N, idx = Math.min(N - 1, Math.floor(x));
+    funnel.style.setProperty("--fp", p.toFixed(4));
+    funnel.style.setProperty("--acc", ACC[idx]);
+    stages.forEach(function (st, i) {
+      var t = x - i, o = 0, y = 70, sc = 0.95;
+      if (t >= 0 && (t <= 1 || i === N - 1)) {
+        var fin = i === 0 ? 1 : clamp(t / 0.16, 0, 1), fout = i === N - 1 ? 1 : clamp((1 - t) / 0.16, 0, 1);
+        o = Math.min(fin, fout); y = (1 - fin) * 70 - (1 - fout) * 70; sc = 0.95 + 0.05 * o;
+      } else if (t > 1) { y = -70; sc = 0.97; }
+      st.style.setProperty("--o", o.toFixed(3)); st.style.setProperty("--y", y.toFixed(1) + "px"); st.style.setProperty("--sc", sc.toFixed(3));
+      st.classList.toggle("act", i === idx);
+      viz(i, clamp((t - 0.14) / 0.6, 0, 1));
+    });
+    rail.forEach(function (li, i) { li.classList.toggle("passed", i < idx); li.classList.toggle("on", i === idx); });
+  }
+  /* on a phone the scene is a plain stack: each step plays once when it comes into view */
+  if (io) {
+    var stIo = new IntersectionObserver(function (en) {
+      en.forEach(function (e) {
+        if (!e.isIntersecting || !isStack()) return;
+        stIo.unobserve(e.target);
+        var i = +e.target.getAttribute("data-s"), t0 = performance.now();
+        (function step(now) { var k = clamp((now - t0) / 1500, 0, 1); viz(i, k); if (k < 1) requestAnimationFrame(step); })(t0);
+      });
+    }, { threshold: 0.35 });
+    stages.forEach(function (s) { stIo.observe(s); });
+  }
+
+  /* ---------- gate ---------- */
+  (function gate() {
+    var grid = $("#gateGrid"); if (!grid) return;
+    var NAME = { backtest: "Бэктест на истории", trades: "Виртуальных сделок", profit_factor: "Profit factor", avg_r: "Средний результат", drawdown: "Просадка" };
+    var val = function (c) {
+      if (c.value == null) return "—";
+      if (c.key === "trades") return num(c.value, 0);
+      if (c.key === "drawdown") return num(c.value, 1) + "%";
+      if (c.key === "profit_factor") return num(c.value, 2);
+      return signed(c.value, 2) + "R";
+    };
+    grid.innerHTML = D.gate.horizons.map(function (h, i) {
+      var bt = h.bt, line = bt.train == null ? "бэктеста нет" :
+        "история: " + signed(bt.train, 2) + "R → " + signed(bt.test, 2) + "R · t " + num(bt.t, 2) + " · " + num(bt.days) + " дн.";
+      return '<article class="gcard' + (h === best && !h.ready ? " best" : "") + '" style="--d:' + (i % 4) * 90 + 'ms"><h4>' + esc(h.label) +
+        '</h4><p class="gs">' + line + "</p><ul>" + h.checks.map(function (c, j) {
+          return '<li class="' + (c.ok ? "ok" : "") + '" style="--j:' + j + '"><span class="m">' + (c.ok ? "✓" : "×") + "</span>" +
+            (NAME[c.key] || esc(c.name)) + '<span class="gv">' + val(c) + "</span></li>";
+        }).join("") + '</ul><p class="res"><span>Проверок пройдено</span><b>' + h.passed + " из " + h.checks.length + "</b></p></article>";
+    }).join("");
+    $$(".gcard", grid).forEach(watch);
+    var th = D.gate.thresholds, thr = $("#gateThr");
+    if (thr) thr.textContent = "бэктест не короче " + th.min_backtest_days + " дней, не меньше " + th.min_backtest_trades +
+      " сделок и +" + num(th.min_backtest_r, 2) + "R в каждой части, значимость t ≥ " + num(th.min_t_stat, 0) + "; виртуальных сделок ≥ " +
+      th.min_trades + "; profit factor ≥ " + num(th.min_profit_factor, 1) + "; средний результат ≥ +" + num(th.min_avg_r, 2) +
+      "R; просадка ≤ " + num(th.max_drawdown_pct, 0) + "%";
+    var sec = $("#gate"), h2 = $("h2", sec), sub = $(".sub", sec), ready = D.gate.ready.length, n = D.gate.horizons.length;
+    if (ready > 0) {
+      h2.textContent = ready + " из " + n + " " + plural(ready, "горизонт прошёл", "горизонта прошли", "горизонтов прошли") + " допуск к реальным деньгам";
+      sub.textContent = "Остальные продолжают работать на виртуальном счёте, пока не пройдут все пять проверок.";
+    } else if (best) {
+      sub.textContent = "Это не поломка, а смысл продукта: пока стратегия не прошла все пять проверок, реальные деньги к ней не идут. Ближе всех сейчас «" +
+        best.label + "»: " + best.passed + " из " + best.checks.length + ". Не хватает: " +
+        best.checks.filter(function (c) { return !c.ok; }).map(function (c) { return (NAME[c.key] || c.name).toLowerCase(); }).join(", ") + ".";
+    }
+  })();
+
+  /* ---------- proof explorer ---------- */
+  var state = { group: null, uid: null, side: "all", open: false };
+  var exGroups = $("#exGroups"), exCards = $("#exCards"), exDetail = $("#exDetail");
+  function spark(curve, w, h) {
+    if (!curve.length) return "";
+    var pts = [0].concat(curve), lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), span = hi - lo || 1;
+    return pts.map(function (v, i) { return (i ? "L" : "M") + (i / (pts.length - 1) * w).toFixed(1) + " " + (h - (v - lo) / span * h).toFixed(1); }).join(" ");
+  }
+  function renderGroups() {
+    exGroups.innerHTML = D.groups.map(function (g) {
+      return '<button class="gtab" role="tab" data-g="' + g.key + '" aria-selected="' + (g.key === state.group) + '">' + esc(g.title) +
+        " <small>" + g.strategies.length + "</small></button>";
+    }).join("");
+  }
+  function renderCards() {
+    var g = D.groups.filter(function (x) { return x.key === state.group; })[0];
+    $("#exLine").textContent = g.line + " · в журнале " + num(g.trades) + " " + plural(g.trades, "закрытая сделка", "закрытые сделки", "закрытых сделок");
+    exCards.scrollLeft = 0;
+    exCards.innerHTML = g.strategies.map(function (s, i) {
+        var r = s.recent, c = cls(r.net);
+        return '<button class="scard" data-uid="' + esc(s.uid) + '" aria-pressed="' + (s.uid === state.uid) + '" style="--d:' + Math.min(i, 10) * 45 + 'ms">' +
+          (s.manual ? '<span class="bdg">вручную ' + s.manual + "</span>" : "") +
+          '<span class="t">' + esc(s.label) + '</span><div class="big ' + c + '">' + pct(r.wr) + ' <small style="font-size:12px;color:var(--mu);font-weight:500">в плюсе</small></div>' +
+          '<svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="' + spark(s.curve, 100, 30) + '" fill="none" stroke="' +
+          (r.net > 0 ? "#2fd38d" : "#ff6b6b") + '" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>' +
+          '<div class="row"><span>итог <b class="' + c + '">' + signed(r.net, 2) + '</b></span><span>' +
+          (r.n < D.last ? "всего " + r.n : "PF " + (r.pf == null ? "—" : num(r.pf, 2))) + "</span></div></button>";
+      }).join("");
+    requestAnimationFrame(function () { $$(".scard", exCards).forEach(function (el) { el.classList.add("in"); }); });
+  }
+  function windowBox(title, w, unit) {
+    return '<div class="win"><h4>' + title + "</h4><dl>" +
+      "<div><dt>В плюсе</dt><dd>" + pct(w.wr) + "</dd></div>" +
+      '<div><dt>Итог, ' + esc(unit) + '</dt><dd class="' + cls(w.net) + '">' + signed(w.net, 2) + "</dd></div>" +
+      "<div><dt>Profit factor</dt><dd>" + (w.pf == null ? "—" : num(w.pf, 2)) + "</dd></div>" +
+      "<div><dt>Плюс / минус</dt><dd>" + num(w.wins) + " / " + num(w.n - w.wins) + "</dd></div>" +
+      '<div><dt>Средний R</dt><dd class="' + (w.avg_r == null ? "" : cls(w.avg_r)) + '">' + (w.avg_r == null ? "—" : signed(w.avg_r, 2)) + "</dd></div>" +
+      "<div><dt>Просадка, " + esc(unit) + "</dt><dd>" + (w.dd == null ? "—" : num(w.dd, 2)) + "</dd></div></dl></div>";
+  }
+  function current() { return ALL.filter(function (s) { return s.uid === state.uid; })[0]; }
+  function renderDetail() {
+    var s = current(); if (!s) { exDetail.innerHTML = ""; return; }
+    var u = s.unit, n = s.trades.length, calls = "";
+    if (s.manual) calls += '<div class="callout"><div><b>' + s.manual + " из " + n + " " + plural(n, "сделки", "сделок", "сделок") +
+      " закрыты вручную.</b> Допуск их не засчитывает: выход оператора ничего не говорит о правилах стратегии. Только по правилам: " +
+      (s.rules.n ? s.rules.n + " " + plural(s.rules.n, "сделка", "сделки", "сделок") + ", в плюсе " + pct(s.rules.wr) + ', итог <b class="' +
+        cls(s.rules.net) + '">' + money(s.rules.net, u) + "</b>." : "таких сделок в окне нет.") + "</div></div>";
+    if (s.recent.net > 0 && s.all.net <= 0 && s.n > n) calls += '<div class="callout"><div><b>Последние ' + n + " в плюсе, вся история в минусе.</b> Короткое окно не доказывает преимущество: за " +
+      num(s.n) + " " + plural(s.n, "сделку", "сделки", "сделок") + ' итог <b class="dn">' + money(s.all.net, u) + "</b>.</div></div>";
+    if (s.n < D.last) calls += '<div class="callout calm"><div>В журнале этой стратегии всего <b>' + s.n + " " + plural(s.n, "сделка", "сделки", "сделок") +
+      "</b>: показаны все. Этого мало, чтобы судить о стратегии.</div></div>";
+    var rows = s.trades.filter(function (t) { return state.side === "all" || (state.side === "win" ? t[3] > 0 : t[3] <= 0); });
+    var shown = state.open ? rows : rows.slice(0, 12);
+    var old = s.trades.slice().reverse(), mx = Math.max.apply(null, old.map(function (t) { return Math.abs(t[3]); })) || 1;
+    var pts = [0].concat(s.curve), lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), span = hi - lo || 1, W = 600, H = 150;
+    var X = function (i) { return (i / (pts.length - 1 || 1) * W).toFixed(1); }, Y = function (v) { return (H - 6 - (v - lo) / span * (H - 12)).toFixed(1); };
+    var line = pts.map(function (v, i) { return (i ? "L" : "M") + X(i) + " " + Y(v); }).join(" ");
+    var last = pts[pts.length - 1], up = last > 0;
+    exDetail.innerHTML =
+      '<div class="dh"><div><h3>' + esc(s.label) + "</h3><small>" + esc(s.book) + " · в журнале " + num(s.n) + " " +
+      plural(s.n, "закрытая сделка", "закрытые сделки", "закрытых сделок") + " · " + dm(s.first) + " — " + dm(s.last_at) + "</small></div>" +
+      '<div class="acts">' + [["all", "Все"], ["win", "В плюсе"], ["loss", "В минусе"]].map(function (f) {
+        return '<button class="fbtn" data-side="' + f[0] + '" aria-pressed="' + (state.side === f[0]) + '">' + f[1] + "</button>";
+      }).join("") + '<button class="fbtn" data-csv>Скачать CSV</button></div></div>' +
+      '<div class="dstats">' + windowBox("Последние " + n + " " + plural(n, "сделка", "сделки", "сделок"), s.recent, u) +
+      windowBox("Вся история · " + num(s.n), s.all, u) + "</div>" + calls +
+      '<div class="charts"><div class="chart"><h4><span>Накопленный итог за ' + n + " " + plural(n, "сделку", "сделки", "сделок") + '</span><span class="' + cls(last) + '">' + money(last, u) + "</span></h4>" +
+      '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none"><defs><linearGradient id="eqg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' +
+      (up ? "#2fd38d" : "#ff6b6b") + '" stop-opacity=".28"/><stop offset="1" stop-color="' + (up ? "#2fd38d" : "#ff6b6b") + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<line class="zero-line" x1="0" x2="' + W + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>' +
+      '<path class="eq-area" fill="url(#eqg)" d="' + line + " L" + W + " " + H + " L0 " + H + ' Z"/>' +
+      '<path class="eq-line' + (up ? "" : " dn") + '" pathLength="1" vector-effect="non-scaling-stroke" d="' + line + '"/></svg></div>' +
+      '<div class="chart"><h4><span>Сделки: от старой к новой</span>' + (s.manual ? "<span>штрих = вручную</span>" : "") + '</h4><div class="bars">' +
+      old.map(function (t, i) {
+        var hgt = (Math.abs(t[3]) / mx * 100).toFixed(1), w = t[3] > 0;
+        return '<div class="bar' + (t[7] ? " man" : "") + '" style="--i:' + i + '"><div class="u">' + (w ? '<i style="height:' + hgt + '%"></i>' : "") +
+          '</div><div class="d">' + (w ? "" : '<i style="height:' + hgt + '%"></i>') + "</div></div>";
+      }).join("") + "</div></div></div>" +
+      '<div class="tblwrap"><table><thead><tr><th>Закрыта</th><th>Монета</th><th>Сторона</th><th class="r">Результат, ' + esc(u) +
+      '</th><th class="r hide-s">R</th><th>Выход</th><th class="r hide-s">Держали</th></tr></thead><tbody>' +
+      (shown.length ? shown.map(function (t, i) {
+        return '<tr class="row" style="--i:' + Math.min(i, 24) + '"><td class="n">' + stamp(t[0]) + "</td><td><b>" + esc(t[1]) + '</b></td><td class="side">' +
+          (t[2] === 1 ? "▲ лонг" : t[2] === 0 ? "▼ шорт" : "—") + '</td><td class="r n ' + cls(t[3]) + '"><b>' + signed(t[3], 2) + '</b></td><td class="r n hide-s ' +
+          (t[4] == null ? "" : cls(t[4])) + '">' + (t[4] == null ? "—" : signed(t[4], 2)) + "</td><td>" + esc(D.reasons[t[5]]) +
+          (t[7] ? '<span class="tag">вручную</span>' : "") + '</td><td class="r n hide-s">' + hold(t[6]) + "</td></tr>";
+      }).join("") : '<tr><td colspan="7" style="text-align:center;color:var(--mu);padding:26px">Таких сделок в этом окне нет</td></tr>') +
+      "</tbody></table></div>" +
+      (rows.length > 12 ? '<div class="more"><button class="btn btn-ghost btn-sm" data-more>' + (state.open ? "Свернуть" : "Показать все " + rows.length) + "</button></div>" : "");
+    var draw = function () { exDetail.classList.add("drawn"); };
+    exDetail.classList.remove("drawn");
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      var r = exDetail.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) draw(); else if (io) {
+        var o = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { o.disconnect(); draw(); } }, { threshold: 0.1 }); o.observe(exDetail);
+      } else draw();
+    }); });
+  }
+  function pick(uid, userAct) {
+    state.uid = uid; state.side = "all"; state.open = false;
+    $$(".scard", exCards).forEach(function (el) { el.setAttribute("aria-pressed", el.getAttribute("data-uid") === uid); });
+    renderDetail();
+    if (userAct) { track("proof_open", { strategy: uid }); if (isStack()) exDetail.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }
+  function setGroup(key, userAct) {
+    state.group = key; renderGroups(); renderCards();
+    var g = D.groups.filter(function (x) { return x.key === key; })[0];
+    pick(g.strategies[0] ? g.strategies[0].uid : null, false);
+    if (userAct) track("proof_group", { group: key });
+  }
+  function csv(s) {
+    var rows = [["Закрыта", "Счёт", "Стратегия", "Монета", "Сторона", "Результат, " + s.unit, "R", "Выход", "Держали, мин", "Закрыта вручную"]];
+    s.trades.forEach(function (t) {
+      var d = new Date(t[0] * 1000);
+      rows.push([d.toISOString().slice(0, 16).replace("T", " ") + " UTC", s.book, s.label, t[1], t[2] === 1 ? "LONG" : t[2] === 0 ? "SHORT" : "",
+        String(t[3]).replace(".", ","), t[4] == null ? "" : String(t[4]).replace(".", ","), D.reasons[t[5]], t[6] == null ? "" : t[6], t[7] ? "да" : ""]);
+    });
+    var text = "﻿" + rows.map(function (r) { return r.map(function (c) { c = String(c); return /[";\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(";"); }).join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    a.download = "eden_" + s.uid.replace(/[^A-Za-z0-9_]/g, "_") + "_last" + s.trades.length + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  if (exGroups) {
+    exGroups.addEventListener("click", function (e) { var b = e.target.closest(".gtab"); if (b) setGroup(b.getAttribute("data-g"), true); });
+    exCards.addEventListener("click", function (e) { var b = e.target.closest(".scard"); if (b) pick(b.getAttribute("data-uid"), true); });
+    exDetail.addEventListener("click", function (e) {
+      var f = e.target.closest("[data-side]"), m = e.target.closest("[data-more]"), c = e.target.closest("[data-csv]");
+      if (f) { state.side = f.getAttribute("data-side"); state.open = false; renderDetail(); exDetail.classList.add("drawn"); }
+      else if (m) { state.open = !state.open; renderDetail(); exDetail.classList.add("drawn"); }
+      else if (c) { csv(current()); track("proof_csv", { strategy: state.uid }); }
+    });
+    setGroup(D.groups[0].key, false);
+  }
+
+  /* ---------- «what the numbers show» ---------- */
+  (function () {
+    var box = $("#waterfall"); if (!box || !truth.total) return;
+    var rows = [
+      ["Последние 50 сделок", "как они закрылись, вместе с ручными выходами", truth.recent],
+      ["Последние 50, только правила", "без сделок, закрытых оператором вручную", truth.rules],
+      ["Вся история, только правила", "каждая сделка с первого дня журнала", truth.all]
+    ];
+    box.innerHTML = rows.map(function (r, i) {
+      return '<div class="wf" style="--d:' + i * 160 + 'ms"><div class="lb"><b>' + r[0] + "</b>" + r[1] + '</div><div class="tr"><i style="--w:' +
+        Math.max(1.5, r[2] / truth.total * 100).toFixed(1) + "%;transition-delay:" + i * 160 + 'ms"></i></div><div class="vv">' + r[2] +
+        " <small>из " + truth.total + "</small></div></div>";
+    }).join("");
+    $$(".wf", box).forEach(watch);
+    var sub = $("#truthSub");
+    sub.innerHTML = "Сколько стратегий в плюсе, если считать по-разному. В расчёте " + truth.total + " " +
+      plural(truth.total, "стратегия", "стратегии", "стратегий") + ", у которых в журнале не меньше " + MIN_N + " закрытых сделок. Допуск к реальным деньгам при этом прошли <b>" +
+      D.gate.ready.length + " из " + D.gate.horizons.length + "</b> горизонтов.";
+    if (!(truth.recent >= truth.rules && truth.rules >= truth.all)) $("#truth h2").textContent = "Как меняется картина, когда счёт становится строже";
+  })();
+
+  /* ---------- scroll engine ---------- */
+  var bar = $(".progress i"), top = $("#top-bar"), sticky = $("#stickyCta"), apply = $("#apply");
+  var par = $$("[data-speed]"), accs = $$(".acc"), shots = $$("[data-shot]");
+  var depth = [25, 50, 75, 100], seen = {}, ticking = false;
+  function onScroll() {
+    ticking = false;
+    var y = window.scrollY, vh = window.innerHeight, full = document.documentElement.scrollHeight - vh, p = full > 0 ? y / full : 0;
+    bar.style.setProperty("--p", p.toFixed(4));
+    top.classList.toggle("stuck", y > 24);
+    if (y < vh * 1.3) {
+      par.forEach(function (el) { if (el.closest(".hero")) el.style.transform = "translate3d(0," + (y * +el.getAttribute("data-speed") * 3).toFixed(1) + "px,0)"; });
+      accs.forEach(function (a) { a.style.setProperty("--ty", (-y * 0.06 * +a.getAttribute("data-depth")).toFixed(1) + "px"); });
+    }
+    funnelScroll();
+    shots.forEach(function (s, i) {
+      var r = s.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) return;
+      var t = clamp((vh - r.top) / (vh * 0.85) - i * 0.08, 0, 1), fr = s.firstElementChild;
+      fr.style.setProperty("--tiltx", ((1 - t) * 24).toFixed(2) + "deg"); fr.style.setProperty("--ss", (0.88 + 0.12 * t).toFixed(3));
+    });
+    if (apply) {
+      var ar = apply.getBoundingClientRect();
+      sticky.classList.toggle("show", y > vh * 0.8 && ar.top > vh * 0.7);
+      var bg = $("[data-speed]", apply); if (bg && ar.top < vh) bg.style.transform = "translate3d(0," + ((vh - ar.top) * 0.12).toFixed(1) + "px,0)";
+    }
+    depth.forEach(function (d) { if (!seen[d] && p * 100 >= d - 0.5) { seen[d] = 1; track("scroll_" + d); } });
+  }
+  function req() { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }
+  window.addEventListener("scroll", req, { passive: true });
+  window.addEventListener("resize", function () { tapes.forEach(function (t) { t.half = 0; }); lastSweep = -1; req(); });
+  onScroll();
+
+  /* nav: which section is on screen */
+  if (io) {
+    var links = $$(".nav a"), navIo = new IntersectionObserver(function (en) {
+      en.forEach(function (e) {
+        if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id); });
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    ["funnel", "gate", "proof", "safety", "faq"].forEach(function (id) { var el = document.getElementById(id); if (el) navIo.observe(el); });
+  }
+
+  /* ---------- the form ---------- */
+  var tg = String(CFG.telegram || "mikky_bt").replace(/^@/, "");
+  var tgFoot = $("#tgFoot"); if (tgFoot) tgFoot.href = "https://t.me/" + tg;
+  var legal = $("#legalLinks");
+  if (legal) legal.innerHTML = [[CFG.termsUrl, "Условия"], [CFG.privacyUrl, "Политика конфиденциальности"]].filter(function (x) { return x[0]; })
+    .map(function (x) { return '<a class="linklike" href="' + esc(x[0]) + '" target="_blank" rel="noopener">' + x[1] + "</a> · "; }).join("");
+  var utm = {};
+  try {
+    var saved = JSON.parse(sessionStorage.getItem("eden-landing-utm") || "{}"), q = new URLSearchParams(location.search);
+    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) {
+      var v = (q.get(k) || saved[k] || "").slice(0, 80); if (v) utm[k] = v;
+    });
+    sessionStorage.setItem("eden-landing-utm", JSON.stringify(utm));
+  } catch (e) { /* no storage */ }
+  var form = $("#leadForm");
+  if (form) {
+    var msg = $("#formMsg"), done = $("#formDone"), link = $("#tgLink"), started = false, text = "";
+    form.addEventListener("input", function (e) {
+      if (!started) { started = true; track("form_start"); }
+      if (e.target.classList) e.target.classList.remove("bad");
+      msg.textContent = "";
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = form.elements, name = f.name.value.trim(), contact = f.contact.value.trim();
+      if (f.website.value) return; /* a bot filled the hidden field */
+      var digits = contact.replace(/\D/g, "").length;
+      var okContact = /^@?[A-Za-z][A-Za-z0-9_]{3,31}$/.test(contact) || /t\.me\/[A-Za-z0-9_]{4,}/.test(contact) || digits >= 10;
+      if (name.length < 2) { f.name.classList.add("bad"); f.name.focus(); msg.textContent = "Напишите, как к вам обращаться."; return; }
+      if (!okContact) { f.contact.classList.add("bad"); f.contact.focus(); msg.textContent = "Укажите Telegram (@username) или телефон с кодом страны."; return; }
+      if (!f.consent.checked) { msg.textContent = "Отметьте согласие, чтобы мы могли вам ответить."; f.consent.focus(); return; }
+      var src = [utm.utm_source, utm.utm_campaign, utm.utm_content].filter(Boolean).join(" / ");
+      text = "Заявка на бесплатный тест EDEN Terminal\nИмя: " + name + "\nКонтакт: " + contact + "\nОпыт: " + f.experience.value +
+        "\nХочу проверить: " + f.goal.value + (src ? "\nИсточник: " + src : "");
+      var url = "https://t.me/" + tg + "?text=" + encodeURIComponent(text);
+      if (CFG.endpoint) {
+        try {
+          fetch(CFG.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+            body: JSON.stringify({ name: name, contact: contact, experience: f.experience.value, goal: f.goal.value, utm: utm,
+              page: location.pathname, ts: Math.round(Date.now() / 1000), website: "" }) }).catch(function () { /* Telegram still works */ });
+        } catch (err) { /* ignore */ }
+      }
+      link.href = url; done.hidden = false; msg.textContent = "";
+      $$(".bad", form).forEach(function (el) { el.classList.remove("bad"); });
+      form.classList.add("sent");
+      $$("input,select,button[type=submit]", form).forEach(function (el) { if (!el.closest(".done")) el.disabled = true; });
+      track("lead", { experience: f.experience.value, goal: f.goal.value });
+      var w = window.open(url, "_blank"); if (w) w.opener = null;
+      done.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    $("#copyMsg").addEventListener("click", function () {
+      var b = this, ok = function () { b.textContent = "Скопировано. Вставьте в чат @" + tg; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { b.textContent = text; });
+      else b.textContent = text;
+    });
+  }
+})();
