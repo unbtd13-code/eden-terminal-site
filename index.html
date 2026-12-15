@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="https://edenterminal.xyz/img/og.png">
 <link rel="canonical" href="https://edenterminal.xyz/">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="landing.css?v=a4446c2887">
+<link rel="stylesheet" href="landing.css?v=600e679bf6">
 <script>document.documentElement.className="js"</script>
 </head>
 <body>
@@ -100,9 +100,45 @@
   </div>
 </section>
 
+<!-- ============================== FILM (the second screen) ============================== -->
+<section class="film" id="film" aria-label="Презентация EDEN Terminal">
+  <div class="wrap">
+    <div class="player" id="player">
+      <video id="filmVideo" playsinline preload="none" poster="media/cover-1920.jpg" controlslist="nodownload"
+             data-src-hd="media/eden-terminal-1080.mp4" data-src-sd="media/eden-terminal-720.mp4"></video>
+      <button class="cover" id="filmCover" type="button" aria-label="Смотреть презентацию EDEN Terminal: 1 минута 29 секунд, со звуком">
+        <img class="cover-bg" src="media/cover-1920.jpg" srcset="media/cover-960.jpg 960w, media/cover-1920.jpg 1920w" sizes="(max-width: 900px) 100vw, 1180px" alt="" width="1920" height="1080">
+        <span class="cover-shade"></span>
+        <span class="cover-sheen"></span>
+        <span class="cover-top">
+          <span class="brand"><img src="img/favicon.svg" alt="" width="30" height="30"><span><b>EDEN</b> Terminal</span></span>
+          <span class="cover-chip"><i></i>1:29 · со звуком</span>
+        </span>
+        <span class="cover-play"><i></i><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="cover-text">
+          <span class="cover-eyebrow">Презентация</span>
+          <span class="cover-title">EDEN Terminal за 89 секунд</span>
+          <span class="cover-sub">Рынок, сигналы, три счёта и защита: всё в одном окне</span>
+        </span>
+      </button>
+      <div class="endcard" id="filmEnd" hidden>
+        <img src="img/favicon.svg" alt="" width="64" height="64">
+        <b>EDEN TERMINAL</b>
+        <span>edenterminal.xyz</span>
+        <a class="btn btn-lg" href="#apply" data-track="cta_film_end">Получить бесплатный тест <span class="arr">→</span></a>
+        <button class="linklike" type="button" id="filmReplay">Смотреть ещё раз</button>
+      </div>
+    </div>
+    <div class="film-foot rv" data-rv="up">
+      <p>Настоящий интерфейс терминала, запись 29 ноября 2026. В фильме показан и DEX-терминал: в бесплатный тест он не входит.</p>
+      <a class="btn btn-ghost" href="#apply" data-track="cta_film">Получить бесплатный тест <span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
+
 <!-- ============================== TAPE ============================== -->
 <section class="tape" aria-label="Строки журнала сделок">
-  <p class="tape-cap wrap">Настоящие строки журнала. Плюсы и минусы идут вперемешку, как в жизни.</p>
+  <p class="tape-cap wrap" id="tapeCap"><span class="tagsel">Подборка</span> Сделки из журнала за <span data-bind="show.daysText">30 дней</span>, плюсы и минусы. Прибыльных здесь показано больше, чем в журнале: там в плюсе <b data-bind="show.pool.wr" data-fmt="pct">30%</b> сделок. <a class="linklike" href="#journal">Полный журнал</a></p>
   <div class="tape-row" data-dir="1"><div class="tape-track" id="tapeA"></div></div>
   <div class="tape-row" data-dir="-1"><div class="tape-track" id="tapeB"></div></div>
 </section>
@@ -163,9 +199,9 @@
         <article class="stage st-virt" data-s="1">
           <header><span class="pill virt">Шаг 2 · Виртуальный счёт</span></header>
           <h3>Сигналы торгуются без денег, но с издержками биржи</h3>
-          <p>Каждый сигнал открывается виртуально по живым ценам, с комиссией Bybit и проскальзыванием. Денег нет, издержки есть: результат не приукрашен.</p>
-          <div class="viz viz-feed" id="vizFeed" aria-hidden="true"><div class="feed-track"></div></div>
-          <ul class="chips"><li><b class="n" data-bind="funnel.virtual.trades" data-fmt="int">39 349</b> закрытых сделок</li><li><b class="n" data-bind="funnel.virtual.winrate" data-fmt="pct">33%</b> в плюсе</li><li>с <b data-bind="funnel.virtual.since" data-fmt="dm">30 октября</b></li></ul>
+          <p>Каждый сигнал открывается виртуально по живым ценам, с комиссией Bybit и проскальзыванием. Денег нет, издержки есть: они уже вычтены из результата каждой сделки.</p>
+          <div class="viz viz-feed" id="vizFeed" aria-hidden="true"><div class="feed-track"></div><span class="viz-tag" id="feedTag" hidden>подборка: плюсов показано больше</span></div>
+          <ul class="chips"><li><b class="n" data-bind="funnel.virtual.trades" data-fmt="int">39 349</b> закрытых сделок</li><li>в журнале в плюсе <b class="n" data-bind="funnel.virtual.winrate" data-fmt="pct">33%</b></li><li>с <b data-bind="funnel.virtual.since" data-fmt="dm">30 октября</b></li></ul>
         </article>
 
         <article class="stage st-gate" data-s="2">
@@ -267,10 +303,11 @@
   <div class="wrap">
     <header class="sec-h">
       <p class="eyebrow rv" data-rv="up">Что показывают цифры</p>
-      <h2 class="rv" data-rv="up" data-d="80">Чем строже счёт, тем меньше плюсов. Терминал считает строго</h2>
+      <h2 class="rv" data-rv="up" data-d="80">Всё зависит от стратегии</h2>
       <p class="sub rv" data-rv="up" data-d="160" id="truthSub"></p>
     </header>
-    <div class="waterfall" id="waterfall"></div>
+    <p class="ctx-h rv" data-rv="up">Средний результат на сделку за всю историю виртуального счёта, по правилам стратегии</p>
+    <div class="strat" id="stratChart"></div>
     <div class="cards3 truth-cards">
       <article class="card rv" data-rv="up"><h3>Это не обещание дохода</h3><p>Мы не продаём «сигналы, которые приносят деньги». Мы продаём способ узнать на своих сделках, есть ли у стратегии преимущество, прежде чем оно будет стоить денег.</p></article>
       <article class="card rv" data-rv="up" data-d="120"><h3>Минус — тоже результат</h3><p>Стратегия без преимущества — нормальная находка. Она стоила вам ноль, а не депозит. Именно для этого в воронке есть виртуальный счёт и допуск.</p></article>
@@ -410,8 +447,8 @@
 
 <noscript><p class="nojs">Для просмотра сделок нужен JavaScript. Заявку можно отправить напрямую: <a href="https://t.me/mikky_bt">t.me/mikky_bt</a>.</p></noscript>
 
-<script src="config.js?v=a4446c2887"></script>
-<script src="proof.js?v=a4446c2887"></script>
-<script src="landing.js?v=a4446c2887"></script>
+<script src="config.js?v=600e679bf6"></script>
+<script src="proof.js?v=600e679bf6"></script>
+<script src="landing.js?v=600e679bf6"></script>
 </body>
 </html>

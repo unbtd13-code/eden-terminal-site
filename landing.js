@@ -204,13 +204,23 @@
       (t[2] === 1 ? "▲ лонг" : t[2] === 0 ? "▼ шорт" : "") + "</span><small>" + esc(s.label) + '</small><span class="pn">' +
       signed(t[3], 2) + NBSP + esc(s.unit) + "</span></div>";
   }
+  /* the owner's mix: wins and losses of the last days, more wins than the journal has; the caption beside it says so */
+  var MIX = SH && SH.tape && SH.tape.length ? SH.tape : null;
+  function chipRow(r) {
+    return '<div class="chip ' + (r.pnl > 0 ? "w" : "l") + '"><span class="sym">' + esc(r.sym) + '</span><span class="sd">' +
+      (r.long ? "▲ лонг" : "▼ шорт") + "</span><small>" + esc(r.strategy) + '</small><span class="pn">' + signed(r.pnl, 2) + NBSP + esc(r.unit) + "</span></div>";
+  }
   var tapes = [];
   (function buildTape() {
-    var src = recentAll.slice(0, 56), a = [], b = [];
-    src.forEach(function (x, i) { (i % 2 ? b : a).push(x); });
+    var a, b;
+    if (MIX) { var half = Math.ceil(MIX.length / 2); a = MIX.slice(0, half).map(chipRow); b = MIX.slice(half).map(chipRow); }
+    else {
+      a = []; b = []; recentAll.slice(0, 56).forEach(function (x, i) { (i % 2 ? b : a).push(chip(x)); });
+      var cap = $("#tapeCap"); if (cap) cap.textContent = "Настоящие строки журнала. Плюсы и минусы идут вперемешку, как в жизни.";
+    }
     [["#tapeA", a], ["#tapeB", b]].forEach(function (p) {
       var el = $(p[0]); if (!el) return;
-      var html = p[1].map(chip).join("");
+      var html = p[1].join("");
       el.innerHTML = html + html;
       tapes.push({ el: el, dir: +el.parentNode.getAttribute("data-dir") || 1, x: 0, half: 0 });
     });
@@ -253,12 +263,17 @@
   var feedTrack = $(".feed-track"), feedBox = $("#vizFeed");
   (function () {
     if (!feedTrack) return;
-    var rows = recentAll.filter(function (x) { return ["crypto", "school", "book", "tradfi"].indexOf(x.s.group) >= 0; }).slice(0, 30);
-    feedTrack.innerHTML = rows.map(function (x) {
-      var t = x.t;
-      return '<div class="feed-row"><b>' + esc(t[1]) + "</b><span>" + (t[2] === 1 ? "▲ лонг" : "▼ шорт") + '</span><span class="tg">' +
-        esc(x.s.label) + '</span><span class="pn ' + cls(t[3]) + '">' + signed(t[3], 2) + "</span></div>";
-    }).join("");
+    var row = function (sym, long, label, pnl) {
+      return '<div class="feed-row"><b>' + esc(sym) + "</b><span>" + (long ? "▲ лонг" : "▼ шорт") + '</span><span class="tg">' +
+        esc(label) + '</span><span class="pn ' + cls(pnl) + '">' + signed(pnl, 2) + "</span></div>";
+    };
+    if (MIX) {
+      feedTrack.innerHTML = MIX.slice(0, 30).map(function (r) { return row(r.sym, r.long, r.strategy, r.pnl); }).join("");
+      var tag = $("#feedTag"); if (tag) tag.hidden = false;
+    } else {
+      feedTrack.innerHTML = recentAll.filter(function (x) { return ["crypto", "school", "book", "tradfi"].indexOf(x.s.group) >= 0; }).slice(0, 30)
+        .map(function (x) { return row(x.t[1], x.t[2] === 1, x.s.label, x.t[3]); }).join("");
+    }
   })();
   /* step 3: every horizon against the five checks */
   var cells = [], rowRes = [];
@@ -402,6 +417,11 @@
       box.hidden = true; btn.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); $(".jt", btn).textContent = "Открыть полный журнал";
     });
     if (location.hash === "#journal") open(false);
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href="#journal"]'); if (!a) return;
+      e.preventDefault(); open(false); track("journal_open", { from: "link" });
+      requestAnimationFrame(function () { $(".journal-cta").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    });
   })();
 
   /* ---------- proof explorer ---------- */
@@ -539,25 +559,53 @@
     setGroup(D.groups[0].key, false);
   }
 
-  /* ---------- «what the numbers show» ---------- */
-  (function () {
-    var box = $("#waterfall"); if (!box || !truth.total) return;
-    var rows = [
-      ["Последние 50 сделок", "как они закрылись, вместе с ручными выходами", truth.recent],
-      ["Последние 50, только правила", "без сделок, закрытых оператором вручную", truth.rules],
-      ["Вся история, только правила", "каждая сделка с первого дня журнала", truth.all]
-    ];
-    box.innerHTML = rows.map(function (r, i) {
-      return '<div class="wf" style="--d:' + i * 160 + 'ms"><div class="lb"><b>' + r[0] + "</b>" + r[1] + '</div><div class="tr"><i style="--w:' +
-        Math.max(1.5, r[2] / truth.total * 100).toFixed(1) + "%;transition-delay:" + i * 160 + 'ms"></i></div><div class="vv">' + r[2] +
-        " <small>из " + truth.total + "</small></div></div>";
+  /* ---------- «everything depends on the strategy»: the horizons' real figures, nothing rounded up ---------- */
+  (function stratChart() {
+    var box = $("#stratChart"), sub = $("#truthSub"); if (!box) return;
+    var g = D.groups.filter(function (x) { return x.key === "crypto"; })[0];
+    var rows = (g ? g.strategies : []).filter(function (s) { return s.all_rules && s.all_rules.n >= MIN_N && s.all_rules.avg_r != null; })
+      .sort(function (x, y) { return y.all_rules.avg_r - x.all_rules.avg_r; });
+    if (!rows.length) { $("#truth").hidden = true; return; }
+    var mx = Math.max.apply(null, rows.map(function (s) { return Math.abs(s.all_rules.avg_r); })) || 1;
+    box.innerHTML = rows.map(function (s, i) {
+      var a = s.all_rules, pos = a.avg_r > 0, bar = '<i style="--w:' + (Math.abs(a.avg_r) / mx * 100).toFixed(1) + '%"></i>';
+      return '<div class="sr" style="--d:' + i * 90 + 'ms"><div class="sr-l"><b>' + esc(s.label) + "</b><small>" + num(a.n) + " " +
+        plural(a.n, "сделка", "сделки", "сделок") + " · в плюсе " + pct(a.wr) + '</small></div><div class="sr-t"><div class="sr-n">' + (pos ? "" : bar) +
+        '</div><div class="sr-p">' + (pos ? bar : "") + '</div></div><div class="sr-v ' + cls(a.avg_r) + '">' + signed(a.avg_r, 2) + "R</div></div>";
     }).join("");
-    $$(".wf", box).forEach(watch);
-    var sub = $("#truthSub");
-    sub.innerHTML = "Сколько стратегий в плюсе, если считать по-разному. В расчёте " + truth.total + " " +
-      plural(truth.total, "стратегия", "стратегии", "стратегий") + ", у которых в журнале не меньше " + MIN_N + " закрытых сделок. Допуск к реальным деньгам при этом прошли <b>" +
-      D.gate.ready.length + " из " + D.gate.horizons.length + "</b> горизонтов.";
-    if (!(truth.recent >= truth.rules && truth.rules >= truth.all)) $("#truth h2").textContent = "Как меняется картина, когда счёт становится строже";
+    $$(".sr", box).forEach(watch);
+    var best = rows[0], worst = rows[rows.length - 1], money = count(rows, function (s) { return s.all_rules.net > 0; });
+    sub.innerHTML = "Одни и те же правила на разных горизонтах дают разный результат. Лучший за всю историю — «" + esc(best.label) + "»: в плюсе " +
+      pct(best.all_rules.wr) + " сделок, в среднем " + signed(best.all_rules.avg_r, 2) + "R на сделку. Худший — «" + esc(worst.label) + "»: " +
+      signed(worst.all_rules.avg_r, 2) + "R, там прибыль съедают комиссии. По деньгам в плюсе <b>" + money + " из " + rows.length +
+      "</b> " + plural(rows.length, "горизонта", "горизонтов", "горизонтов") + ", допуск к реальному счёту прошли <b>" + D.gate.ready.length + " из " +
+      D.gate.horizons.length + "</b>. Поэтому терминал проверяет каждую стратегию отдельно.";
+  })();
+
+  /* ---------- the film: nothing is loaded until the visitor presses play ---------- */
+  var player = $("#player"), filmV = $("#filmVideo");
+  (function film() {
+    var cover = $("#filmCover"), end = $("#filmEnd"); if (!player || !filmV) return;
+    /* the last seconds of the film show an address that does not open: from here the page's own end card covers them */
+    var END_AT = 82.9, seen = {};
+    function start() {
+      if (!filmV.getAttribute("src")) {
+        var net = navigator.connection || {}, slow = net.saveData || /(^|-)(2g|3g)$/.test(net.effectiveType || "");
+        filmV.src = filmV.getAttribute(window.innerWidth >= 1000 && !slow ? "data-src-hd" : "data-src-sd");
+      }
+      filmV.controls = true; player.classList.add("playing");
+      var p = filmV.play(); if (p && p.catch) p.catch(function () { /* the visitor can press the player's own button */ });
+      track("video_play");
+    }
+    cover.addEventListener("click", start);
+    filmV.addEventListener("timeupdate", function () {
+      var t = filmV.currentTime, show = t >= END_AT;
+      if (end.hidden === show) end.hidden = !show;
+      [25, 50, 75].forEach(function (m) { if (!seen[m] && filmV.duration && t / filmV.duration * 100 >= m) { seen[m] = 1; track("video_" + m); } });
+    });
+    filmV.addEventListener("ended", function () { end.hidden = false; track("video_complete"); });
+    $("#filmReplay").addEventListener("click", function () { filmV.currentTime = 0; end.hidden = true; filmV.play(); });
+    if (io) new IntersectionObserver(function (en) { if (!en[0].isIntersecting && !filmV.paused) filmV.pause(); }, { threshold: 0.12 }).observe(player);
   })();
 
   /* ---------- scroll engine ---------- */
@@ -573,6 +621,13 @@
       par.forEach(function (el) { if (el.closest(".hero")) el.style.transform = "translate3d(0," + (y * +el.getAttribute("data-speed") * 3).toFixed(1) + "px,0)"; });
     }
     funnelScroll();
+    if (player && !player.classList.contains("playing")) {
+      var pr = player.getBoundingClientRect();
+      if (pr.top < vh && pr.bottom > 0) {
+        var pt = clamp((vh - pr.top) / (vh * 0.72), 0, 1);
+        player.style.setProperty("--tiltx", ((1 - pt) * 18).toFixed(2) + "deg"); player.style.setProperty("--ss", (0.9 + 0.1 * pt).toFixed(3));
+      }
+    }
     shots.forEach(function (s, i) {
       var r = s.getBoundingClientRect(); if (r.top > vh || r.bottom < 0) return;
       var t = clamp((vh - r.top) / (vh * 0.85) - i * 0.08, 0, 1), fr = s.firstElementChild;
