@@ -458,6 +458,8 @@ tr.row{opacity:0;transform:translateX(-14px);animation:rowin .5s var(--ease) for
 .done[hidden]{display:none}
 .form.sent>button[type=submit],.form.sent>.chk,.form.sent>.form-msg{display:none}
 .form.sent .f{opacity:.55}
+.form.busy button[type=submit]{opacity:.7;cursor:progress}.form.busy button[type=submit]::before{animation:none;opacity:0}
+.copy-msg[hidden]{display:none}
 
 /* ------- crypto school: two blocks in the school's own gold and violet ------- */
 .school{--gold:#f5b83d;--gold-hi:#ffe3a1;--violet:#7b61ff;--violet-hi:#b3a4ff;overflow:hidden;border-top:1px solid var(--line)}

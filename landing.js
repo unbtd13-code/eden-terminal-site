@@ -664,8 +664,10 @@
   var utm = {};
   try {
     var saved = JSON.parse(sessionStorage.getItem("eden-landing-utm") || "{}"), q = new URLSearchParams(location.search);
-    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(function (k) {
-      var v = (q.get(k) || saved[k] || "").slice(0, 80); if (v) utm[k] = v;
+    var keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
+    var fresh = keys.some(function (k) { return q.get(k); });  /* a link with its own labels replaces the remembered ones as a set */
+    keys.forEach(function (k) {
+      var v = String((fresh ? q.get(k) : saved[k]) || "").slice(0, 80); if (v) utm[k] = v;
     });
     sessionStorage.setItem("eden-landing-utm", JSON.stringify(utm));
   } catch (e) { /* no storage */ }
@@ -691,20 +693,30 @@
       text = "Заявка на бесплатный тест EDEN Terminal\nИмя: " + name + "\nКонтакт: " + contact + (exp ? "\nОпыт: " + exp : "") +
         (goal ? "\nХочу проверить: " + goal : "") + (src ? "\nИсточник: " + src : "");
       var url = "https://t.me/" + tg + "?text=" + encodeURIComponent(text);
-      if (CFG.endpoint) {
-        try {
-          fetch(CFG.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
-            body: JSON.stringify({ name: name, contact: contact, experience: exp, goal: goal, utm: utm, form: where,
-              page: location.pathname, ts: Math.round(Date.now() / 1000), website: "" }) }).catch(function () { /* Telegram still works */ });
-        } catch (err) { /* ignore */ }
-      }
-      link.href = url; done.hidden = false; msg.textContent = "";
-      $$(".bad", form).forEach(function (el) { el.classList.remove("bad"); });
-      form.classList.add("sent");
-      $$("input,select,button[type=submit]", form).forEach(function (el) { if (!el.closest(".done")) el.disabled = true; });
-      track("lead", { form: where, experience: exp, goal: goal });
-      var w = window.open(url, "_blank"); if (w) w.opener = null;
-      done.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      /* saved = the server took the application: the visitor has nothing more to do. Otherwise the Telegram chat with the text is the way */
+      var finish = function (saved) {
+        link.href = url; done.hidden = false; msg.textContent = "";
+        $("b", done).textContent = saved ? "Заявка принята ✓" : "Заявка готова.";
+        $("p", done).textContent = saved ? "Мы получили её и напишем вам в Telegram. Хотите быстрее — напишите нам сами."
+          : "Осталось одно действие: откройте Telegram и нажмите «Отправить», так мы получим сообщение.";
+        link.firstChild.textContent = saved ? "Написать в Telegram " : "Открыть Telegram ";
+        link.classList.toggle("btn-ghost", saved); copy.hidden = saved;
+        $$(".bad", form).forEach(function (el) { el.classList.remove("bad"); });
+        form.classList.remove("busy"); form.classList.add("sent");
+        $$("input,select,button[type=submit]", form).forEach(function (el) { if (!el.closest(".done")) el.disabled = true; });
+        track("lead", { form: where, experience: exp, goal: goal, saved: saved ? 1 : 0 });
+        done.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+      if (!CFG.endpoint) { finish(false); var w = window.open(url, "_blank"); if (w) w.opener = null; return; }
+      if (form.classList.contains("busy")) return;
+      var btn = $("button[type=submit]", form), label = btn.innerHTML;
+      form.classList.add("busy"); btn.disabled = true; btn.textContent = "Отправляем…";
+      var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+      fetch(CFG.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl ? ctl.signal : undefined,
+        body: JSON.stringify({ name: name, contact: contact, experience: exp, goal: goal, utm: utm, form: where, page: location.pathname, website: "" }) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (res) { return !!(res && res.ok); }, function () { return false; })
+        .then(function (saved) { clearTimeout(timer); btn.innerHTML = label; finish(saved); });
     });
     copy.addEventListener("click", function () {
       var ok = function () { copy.textContent = "Скопировано. Вставьте в чат @" + tg; };
