@@ -587,7 +587,7 @@
   (function film() {
     var cover = $("#filmCover"), end = $("#filmEnd"); if (!player || !filmV) return;
     /* the last seconds of the film show an address that does not open: from here the page's own end card covers them */
-    var END_AT = 82.9, seen = {};
+    var END_AT = 82.3, seen = {};  /* the address fades in at about 83.3 s; the card is opaque well before that */
     function start() {
       if (!filmV.getAttribute("src")) {
         var net = navigator.connection || {}, slow = net.saveData || /(^|-)(2g|3g)$/.test(net.effectiveType || "");

@@ -171,7 +171,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,var(--green2),#9
 .cover-eyebrow{font:600 12.5px/1 var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--green2)}
 .cover-title{font-size:clamp(22px,4.2vw,54px);font-weight:760;letter-spacing:-.03em;line-height:1.05}
 .cover-sub{font-size:clamp(13.5px,1.5vw,18px);color:var(--tx2)}
-.endcard{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:radial-gradient(60% 60% at 50% 42%,#0d3d28,#04110b 76%);animation:fadeIn .45s var(--ease)}
+.endcard{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:radial-gradient(60% 60% at 50% 42%,#0d3d28,#04110b 76%);animation:fadeIn .3s var(--ease)}
 .endcard[hidden]{display:none}
 .endcard b{font-size:clamp(22px,3.4vw,42px);letter-spacing:.14em;font-weight:700}
 .endcard>span{font:600 clamp(14px,1.6vw,18px)/1 var(--mono);color:var(--green2);padding:9px 16px;border-radius:99px;border:1px solid rgba(47,211,141,.4);background:rgba(0,0,0,.3)}
