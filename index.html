@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="https://edenterminal.xyz/img/og.png">
 <link rel="canonical" href="https://edenterminal.xyz/">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="landing.css?v=b1b7ac5765">
+<link rel="stylesheet" href="landing.css?v=a4446c2887">
 <script>document.documentElement.className="js"</script>
 </head>
 <body>
@@ -56,7 +56,7 @@
       </h1>
       <p class="lead rv" data-rv="up" data-d="260">
         EDEN Terminal проводит каждую стратегию по воронке: <b>виртуальный счёт → допуск → демо Bybit → ваш реальный счёт</b>.
-        <span class="lead-more">Журнал сделок открыт целиком: последние 50 сделок каждой стратегии лежат ниже.</span>
+        <span class="lead-more">Ниже лучшие сделки месяца и полный журнал: последние 50 сделок каждой стратегии.</span>
       </p>
       <div class="cta-row hero-links rv" data-rv="up" data-d="380">
         <a class="btn btn-ghost" href="#funnel" data-track="cta_hero_funnel">Как устроена воронка <span class="arr">↓</span></a>
@@ -221,21 +221,44 @@
 <section class="sec" id="proof">
   <div class="wrap">
     <header class="sec-h">
-      <p class="eyebrow rv" data-rv="up">Пруфы</p>
-      <h2 class="rv" data-rv="up" data-d="80">Последние 50 сделок каждой стратегии. Без отбора</h2>
-      <p class="sub rv" data-rv="up" data-d="160">Выгрузка из вкладки «История торгов»: <b data-bind="totals.strategiesText">52 стратегии</b>, <b data-bind="totals.tradesText">1 512 сделок</b>. Рядом с каждым окном «последние 50» стоит вся история, потому что короткое окно легко выглядит лучше, чем есть на самом деле.</p>
+      <p class="eyebrow rv" data-rv="up"><span class="tagsel">Подборка</span>Витрина лучших сделок</p>
+      <h2 class="rv" data-rv="up" data-d="80">Лучшие сделки терминала за <span data-bind="show.daysText">30 дней</span></h2>
+      <p class="sub rv" data-rv="up" data-d="160">Здесь только удачные сделки: <b data-bind="show.countText">24 сделки</b> с самым высоким результатом. Это подборка, а не вся статистика: цифры по всем сделкам за тот же срок стоят сразу под заголовком, а полный журнал с убытками открывается кнопкой ниже.</p>
     </header>
 
-    <div class="ex" id="explorer">
-      <div class="ex-groups" id="exGroups" role="tablist" aria-label="Группы стратегий"></div>
-      <p class="ex-line" id="exLine"></p>
-      <div class="ex-cards" id="exCards"></div>
-      <div class="ex-detail" id="exDetail" aria-live="polite"></div>
+    <p class="ctx-h rv" data-rv="up">Все сделки за тот же срок, без отбора</p>
+    <ul class="ctx rv" data-rv="up" data-d="80">
+      <li><b class="n" data-bind="show.pool.n" data-fmt="int" data-count>29 134</b><span data-bind="show.pool.label">сделки закрыты по правилам за те же 30 дней</span></li>
+      <li><b class="n" data-bind="show.pool.wr" data-fmt="pct">30%</b><span>из них в плюсе</span></li>
+      <li><b class="n" data-bind="show.pool.avg_r" data-fmt="r" data-signed>−0,17R</b><span>средний результат на сделку</span></li>
+    </ul>
+
+    <div class="show" id="showGrid"></div>
+    <div class="more"><button class="btn btn-ghost btn-sm" id="showMore" type="button" hidden>Показать ещё</button></div>
+
+    <p class="note rv" data-rv="up" id="showNote">
+      Как отобрано. Сделки за <span data-bind="show.daysText">30 дней</span>, которые закрыли правила стратегии, а не оператор, и в пределах срока этой стратегии; сверху самый высокий результат, не больше <span data-bind="show.per">4</span> от одной стратегии. R — результат в долях риска сделки: +2R значит, что сделка принесла вдвое больше, чем могла отнять у стопа. «Виртуальный» — сделка без денег, с комиссией и проскальзыванием биржи: таких в витрине <b data-bind="show.virtText">23 из 24</b>.
+    </p>
+
+    <div class="journal-cta rv" data-rv="up">
+      <div>
+        <h3>Полный журнал: последние 50 сделок каждой стратегии</h3>
+        <p><b data-bind="totals.strategiesText">52 стратегии</b>, <b data-bind="totals.tradesText">1 512 сделок</b>, без отбора: плюсы и минусы как есть, рядом вся история каждой стратегии.</p>
+      </div>
+      <button class="btn btn-ghost" id="journalToggle" type="button" aria-expanded="false" aria-controls="journal" data-track="journal_toggle"><span class="jt">Открыть полный журнал</span> <span class="arr">↓</span></button>
     </div>
 
-    <p class="note rv" data-rv="up">
-      Как читать. Результат сделки — после комиссий и проскальзывания (фандинг в виртуальные не входит); на демо и реальном счёте — по отчёту Bybit. Сумма виртуальных счетов зависит от выбранных размеров позиций, поэтому сравнивайте долю прибыльных, profit factor и средний R. «Вручную» — закрыл оператор: в проверке допуска такие сделки не учитываются.
-    </p>
+    <div id="journal" hidden>
+      <div class="ex" id="explorer">
+        <div class="ex-groups" id="exGroups" role="tablist" aria-label="Группы стратегий"></div>
+        <p class="ex-line" id="exLine"></p>
+        <div class="ex-cards" id="exCards"></div>
+        <div class="ex-detail" id="exDetail" aria-live="polite"></div>
+      </div>
+      <p class="note">
+        Как читать. Результат сделки — после комиссий и проскальзывания (фандинг в виртуальные не входит); на демо и реальном счёте — по отчёту Bybit. Сумма виртуальных счетов зависит от выбранных размеров позиций, поэтому сравнивайте долю прибыльных, profit factor и средний R. «Вручную» — закрыл оператор: в проверке допуска такие сделки не учитываются. Рядом с каждым окном «последние 50» стоит вся история, потому что короткое окно легко выглядит лучше, чем есть на самом деле.
+      </p>
+    </div>
   </div>
 </section>
 
@@ -324,7 +347,8 @@
       <h2 class="rv" data-rv="up" data-d="80">Честные ответы на неудобные вопросы</h2>
     </header>
     <div class="faq">
-      <details class="rv" data-rv="up"><summary>Это сигналы, которые приносят деньги?</summary><p>Нет, и мы этого не обещаем. На дату выгрузки допуск к реальным деньгам прошли <b><span data-bind="funnel.gate.ready">0</span> из <span data-bind="funnel.gate.horizons">8</span></b> горизонтов, а в плюсе за всю историю по своим правилам <b data-bind="truth.all">3 из 30</b> стратегий. Всё это видно в пруфах выше. Терминал нужен, чтобы проверять идеи без риска, а не чтобы обещать доход.</p></details>
+      <details class="rv" data-rv="up"><summary>Это сигналы, которые приносят деньги?</summary><p>Нет, и мы этого не обещаем. На дату выгрузки допуск к реальным деньгам прошли <b><span data-bind="funnel.gate.ready">0</span> из <span data-bind="funnel.gate.horizons">8</span></b> горизонтов, а в плюсе за всю историю по своим правилам <b data-bind="truth.all">3 из 30</b> стратегий. Всё это видно в полном журнале выше. Терминал нужен, чтобы проверять идеи без риска, а не чтобы обещать доход.</p></details>
+      <details class="rv" data-rv="up" data-d="30"><summary>Почему в витрине только прибыльные сделки?</summary><p>Потому что это витрина: подборка лучших сделок за месяц, и мы так её и подписали. Рядом с ней стоят цифры по всем сделкам за тот же срок, а полный журнал с убытками открывается одной кнопкой. По витрине нельзя судить о доходности.</p></details>
       <details class="rv" data-rv="up" data-d="60"><summary>Зачем мне терминал, который показывает минусы?</summary><p>Чтобы вы узнавали о них на виртуальных деньгах, а не на своих. Стратегия без преимущества — частая находка, и дешевле всего её найти до реального входа.</p></details>
       <details class="rv" data-rv="up" data-d="120"><summary>Почему у «Школы» последние 50 сделок выглядят лучше, чем вся история?</summary><p>Потому что в этих сделках много ручных закрытий: оператор закрывал позиции сам. Терминал считает их отдельно и в допуск не засчитывает. Рядом с окном «последние 50» мы показываем, что дали одни только правила. Эта строка в таблицах не случайна.</p></details>
       <details class="rv" data-rv="up" data-d="180"><summary>Что нужно для теста?</summary><p>Оставить заявку и написать нам в Telegram. Виртуальный счёт работает без ключей биржи и без реальных денег. Демо Bybit подключается по вашему демо-ключу: деньги там ненастоящие.</p></details>
@@ -386,8 +410,8 @@
 
 <noscript><p class="nojs">Для просмотра сделок нужен JavaScript. Заявку можно отправить напрямую: <a href="https://t.me/mikky_bt">t.me/mikky_bt</a>.</p></noscript>
 
-<script src="config.js?v=b1b7ac5765"></script>
-<script src="proof.js?v=b1b7ac5765"></script>
-<script src="landing.js?v=b1b7ac5765"></script>
+<script src="config.js?v=a4446c2887"></script>
+<script src="proof.js?v=a4446c2887"></script>
+<script src="landing.js?v=a4446c2887"></script>
 </body>
 </html>

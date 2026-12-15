@@ -101,10 +101,21 @@
     },
     truth: { all: truth.all + " из " + truth.total }
   };
+  var SH = D.showcase && D.showcase.trades && D.showcase.trades.length ? D.showcase : null;
+  if (SH) {
+    var shN = SH.trades.length, shV = count(SH.trades, function (t) { return t.acc === "virt"; });
+    B.show = {
+      daysText: SH.days + NBSP + plural(SH.days, "день", "дня", "дней"), per: SH.per_strategy,
+      countText: shN + NBSP + plural(shN, "сделка", "сделки", "сделок"), virtText: shV + " из " + shN,
+      pool: { n: SH.pool.n, wr: SH.pool.wr, avg_r: SH.pool.avg_r,
+        label: plural(SH.pool.n, "сделка закрыта", "сделки закрыты", "сделок закрыто") + " по правилам за те же " + SH.days + NBSP + plural(SH.days, "день", "дня", "дней") }
+    };
+  }
   function get(path) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, B); }
   var FMT = {
     int: function (x) { return num(x, 0); }, pct: function (x) { return pct(x); }, date: dateLong, dm: dm,
-    usdt: function (x) { return money(x, "USDT"); }
+    usdt: function (x) { return money(x, "USDT"); },
+    r: function (x) { return signed(x, 2) + "R"; }
   };
   $$("[data-bind]").forEach(function (el) {
     var v = get(el.getAttribute("data-bind"));
@@ -163,18 +174,20 @@
   }
 
   /* ---------- tilt cards, magnetic buttons ---------- */
-  if (fine) {
-    $$(".card").forEach(function (c) {
-      c.addEventListener("pointermove", function (e) {
-        var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        c.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
-        if (c.classList.contains("tilt") && c.classList.contains("in")) {
-          c.style.transition = "transform .12s linear,border-color .3s";
-          c.style.transform = "perspective(900px) rotateX(" + ((0.5 - y) * 7).toFixed(2) + "deg) rotateY(" + ((x - 0.5) * 9).toFixed(2) + "deg) translateZ(0)";
-        }
-      });
-      c.addEventListener("pointerleave", function () { c.style.transition = ""; c.style.transform = ""; });
+  function tiltify(c) {
+    if (!fine) return;
+    c.addEventListener("pointermove", function (e) {
+      var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+      if (c.classList.contains("tilt") && c.classList.contains("in")) {
+        c.style.transition = "transform .12s linear,border-color .3s";
+        c.style.transform = "perspective(900px) rotateX(" + ((0.5 - y) * 7).toFixed(2) + "deg) rotateY(" + ((x - 0.5) * 9).toFixed(2) + "deg) translateZ(0)";
+      }
     });
+    c.addEventListener("pointerleave", function () { c.style.transition = ""; c.style.transform = ""; });
+  }
+  $$(".card").forEach(tiltify);
+  if (fine) {
     $$(".magnet").forEach(function (b) {
       b.addEventListener("pointermove", function (e) {
         var r = b.getBoundingClientRect();
@@ -352,6 +365,43 @@
         best.label + "»: " + best.passed + " из " + best.checks.length + ". Не хватает: " +
         best.checks.filter(function (c) { return !c.ok; }).map(function (c) { return (NAME[c.key] || c.name).toLowerCase(); }).join(", ") + ".";
     }
+  })();
+
+  /* ---------- showcase: the best trades, labelled as a selection; the real totals of the same period sit above it ---------- */
+  (function showcase() {
+    var grid = $("#showGrid"), sec = $("#proof"); if (!grid) return;
+    if (!SH) { $$(".sec-h, .ctx, .ctx-h, #showNote, .more", sec).forEach(function (el) { el.hidden = true; }); return; }
+    var ACC = { virt: ["virt", "Виртуальный"], demo: ["demo", "Демо Bybit"], real: ["real", "Реальный"] }, FIRST = 12;
+    grid.innerHTML = SH.trades.map(function (t, i) {
+      var acc = ACC[t.acc] || ACC.virt, facts = [], byPrice = t.move != null;
+      var big = byPrice ? signed(t.move, 1) + "%<small>ход цены в сторону сделки</small>" : signed(t.r, 2) + "R<small>к риску сделки</small>";
+      if (byPrice) facts.push('<b class="up">' + signed(t.r, 2) + "R</b> к риску");
+      facts.push("держали <b>" + hold(t.hold) + "</b>");
+      facts.push('<b class="up">' + signed(t.pnl, 2) + "</b> " + esc(t.unit) + (t.acc === "virt" ? " вирт." : ""));
+      return '<article class="sc tilt' + (i >= FIRST ? " extra" : "") + '" style="--d:' + (i % 4) * 70 + 'ms"><header><span class="pill ' + acc[0] + '">' +
+        acc[1] + "</span><time>" + dmShort(t.t) + '</time></header><div class="sc-sym"><b>' + esc(t.sym) + "</b><span>" + (t.long ? "▲ лонг" : "▼ шорт") +
+        '</span></div><div class="sc-r up n">' + big + '</div><div class="sc-bar"><i style="--w:' +
+        Math.round(clamp(t.r / 3, 0.05, 1) * 100) + '%"></i></div><div class="sc-facts">' + facts.map(function (f) { return "<span>" + f + "</span>"; }).join("") +
+        '</div><p class="sc-foot">' + esc(t.strategy) + " · " + esc(t.reason) + "</p></article>";
+    }).join("");
+    $$(".sc", grid).forEach(function (el) { watch(el); tiltify(el); });
+    var more = $("#showMore");
+    if (more && SH.trades.length > FIRST) {
+      more.hidden = false; more.textContent = "Показать ещё " + (SH.trades.length - FIRST);
+      more.addEventListener("click", function () { grid.classList.add("all"); more.hidden = true; track("showcase_more"); });
+    }
+  })();
+  (function journal() {
+    var btn = $("#journalToggle"), box = $("#journal"); if (!btn || !box) return;
+    var open = function (scroll) {
+      box.hidden = false; btn.classList.add("open"); btn.setAttribute("aria-expanded", "true"); $(".jt", btn).textContent = "Свернуть журнал";
+      if (scroll) requestAnimationFrame(function () { box.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    };
+    btn.addEventListener("click", function () {
+      if (box.hidden) { open(true); track("journal_open"); return; }
+      box.hidden = true; btn.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); $(".jt", btn).textContent = "Открыть полный журнал";
+    });
+    if (location.hash === "#journal") open(false);
   })();
 
   /* ---------- proof explorer ---------- */
