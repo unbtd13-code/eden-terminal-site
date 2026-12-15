@@ -143,6 +143,7 @@ h1 em,h2 em{font-style:normal;background:linear-gradient(100deg,var(--green2),#9
 .stats b{font-size:clamp(26px,3vw,38px);line-height:1;font-weight:740;letter-spacing:-.03em}
 .stats li>span{font-size:13.5px;color:var(--tx2)}
 .stats .warn b{color:var(--warn)}
+.stats .nb{white-space:nowrap}
 .asof{font-size:13px;color:var(--mu);margin-top:16px}
 
 /* ------- film: the second screen, with a cover built over a frame of the film ------- */

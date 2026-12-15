@@ -19,7 +19,7 @@
 <meta name="twitter:image" content="https://edenterminal.xyz/img/og.png">
 <link rel="canonical" href="https://edenterminal.xyz/">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="landing.css?v=7370eb66fa">
+<link rel="stylesheet" href="landing.css?v=83fc3edb57">
 <script>document.documentElement.className="js"</script>
 </head>
 <body>
@@ -95,7 +95,7 @@
       <li class="rv" data-rv="up" data-d="100"><b class="n" data-bind="funnel.signals" data-fmt="int" data-count>150 505</b><span>сигналов записано в журнал</span></li>
       <li class="rv" data-rv="up" data-d="200"><b class="n" data-bind="funnel.coins" data-fmt="int" data-count>100</b><span>монет под сканом каждые 30 секунд</span></li>
       <li class="rv" data-rv="up" data-d="300"><b class="n" data-bind="funnel.virtual.trades" data-fmt="int" data-count>39 349</b><span>виртуальных сделок с издержками биржи</span></li>
-      <li class="rv warn" data-rv="up" data-d="400"><b class="n"><span data-bind="funnel.gate.ready" data-count>0</span> из <span data-bind="funnel.gate.horizons">8</span></b><span>горизонтов допущены к реальным деньгам</span></li>
+      <li class="rv" data-rv="up" data-d="400"><b class="n"><span data-bind="gate.passed" data-fmt="int" data-count>4</span> из <span data-bind="gate.checks">5</span></b><span>проверок допуска прошёл лучший горизонт, <span class="nb">«<span data-bind="gate.label">Позиция 1D</span>»</span></span></li>
     </ul>
     <p class="asof">Данные выгружены из журналов терминала <b data-bind="generated_at" data-fmt="date">15 декабря 2026</b>. Время сделок на странице показано в часовом поясе вашего устройства.</p>
   </div>
@@ -494,8 +494,8 @@
 
 <noscript><p class="nojs">Для просмотра сделок нужен JavaScript. Заявку можно отправить напрямую: <a href="https://t.me/mikky_bt">t.me/mikky_bt</a>.</p></noscript>
 
-<script src="config.js?v=7370eb66fa"></script>
-<script src="proof.js?v=7370eb66fa"></script>
-<script src="landing.js?v=7370eb66fa"></script>
+<script src="config.js?v=83fc3edb57"></script>
+<script src="proof.js?v=83fc3edb57"></script>
+<script src="landing.js?v=83fc3edb57"></script>
 </body>
 </html>

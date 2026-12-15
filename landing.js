@@ -99,7 +99,9 @@
       strategiesText: ALL.length + NBSP + plural(ALL.length, "стратегия", "стратегии", "стратегий"),
       tradesText: num(nTrades) + NBSP + plural(nTrades, "сделка", "сделки", "сделок")
     },
-    truth: { all: truth.all + " из " + truth.total }
+    truth: { all: truth.all + " из " + truth.total },
+    /* the first screen's tile: the best horizon's own gate checks, straight from the journal */
+    gate: best ? { passed: best.passed, checks: best.checks.length, label: best.label } : null
   };
   var SH = D.showcase && D.showcase.trades && D.showcase.trades.length ? D.showcase : null;
   if (SH) {
