@@ -142,9 +142,8 @@
       if (k < 1) requestAnimationFrame(step);
     })(t0);
   }
-  /* counters that sit outside a .rv block (the account cards of the hero) */
-  $$("[data-count]").forEach(function (el) { if (!el.closest(".rv")) { var h = el.closest(".acc") || el; h._c = h._c || []; h._c.push(el); } });
-  setTimeout(function () { $$(".acc [data-count]").forEach(countUp); }, 500);
+  /* counters that sit outside a .rv block (the form of the hero) */
+  setTimeout(function () { $$(".hero-form [data-count]").forEach(countUp); }, 700);
 
   /* ---------- hero ---------- */
   var hero = $("#hero"), visual = $(".hero-visual");
@@ -152,14 +151,6 @@
   var recentAll = [];
   ALL.forEach(function (s) { s.trades.forEach(function (t) { recentAll.push({ t: t, s: s }); }); });
   recentAll.sort(function (a, b) { return b.t[0] - a.t[0]; });
-  (function heroTape() {
-    var box = $("#heroTape"); if (!box) return;
-    var rows = recentAll.filter(function (x) { return x.s.group === "crypto"; }).slice(0, 44).reverse();
-    box.innerHTML = rows.map(function (x, i) {
-      var r = x.t[4] == null ? 0.5 : clamp(Math.abs(x.t[4]), 0.15, 1.6) / 1.6;
-      return '<i class="' + (x.t[3] > 0 ? "" : "l") + '" style="--i:' + i + ";height:" + Math.round(22 + r * 78) + '%"></i>';
-    }).join("");
-  })();
   var fine = window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches;
   if (fine && visual) {
     hero.addEventListener("pointermove", function (e) {
@@ -521,7 +512,7 @@
 
   /* ---------- scroll engine ---------- */
   var bar = $(".progress i"), top = $("#top-bar"), sticky = $("#stickyCta"), apply = $("#apply");
-  var par = $$("[data-speed]"), accs = $$(".acc"), shots = $$("[data-shot]");
+  var par = $$("[data-speed]"), shots = $$("[data-shot]");
   var depth = [25, 50, 75, 100], seen = {}, ticking = false;
   function onScroll() {
     ticking = false;
@@ -530,7 +521,6 @@
     top.classList.toggle("stuck", y > 24);
     if (y < vh * 1.3) {
       par.forEach(function (el) { if (el.closest(".hero")) el.style.transform = "translate3d(0," + (y * +el.getAttribute("data-speed") * 3).toFixed(1) + "px,0)"; });
-      accs.forEach(function (a) { a.style.setProperty("--ty", (-y * 0.06 * +a.getAttribute("data-depth")).toFixed(1) + "px"); });
     }
     funnelScroll();
     shots.forEach(function (s, i) {
@@ -574,11 +564,11 @@
     });
     sessionStorage.setItem("eden-landing-utm", JSON.stringify(utm));
   } catch (e) { /* no storage */ }
-  var form = $("#leadForm");
-  if (form) {
-    var msg = $("#formMsg"), done = $("#formDone"), link = $("#tgLink"), started = false, text = "";
+  $$(".lead-form").forEach(function (form) {
+    var msg = $(".form-msg", form), done = $(".done", form), link = $(".tg-link", form), copy = $(".copy-msg", form);
+    var where = form.getAttribute("data-form") || "page", started = false, text = "";
     form.addEventListener("input", function (e) {
-      if (!started) { started = true; track("form_start"); }
+      if (!started) { started = true; track("form_start", { form: where }); }
       if (e.target.classList) e.target.classList.remove("bad");
       msg.textContent = "";
     });
@@ -591,14 +581,15 @@
       if (name.length < 2) { f.name.classList.add("bad"); f.name.focus(); msg.textContent = "Напишите, как к вам обращаться."; return; }
       if (!okContact) { f.contact.classList.add("bad"); f.contact.focus(); msg.textContent = "Укажите Telegram (@username) или телефон с кодом страны."; return; }
       if (!f.consent.checked) { msg.textContent = "Отметьте согласие, чтобы мы могли вам ответить."; f.consent.focus(); return; }
+      var exp = f.experience ? f.experience.value : "", goal = f.goal ? f.goal.value : "";
       var src = [utm.utm_source, utm.utm_campaign, utm.utm_content].filter(Boolean).join(" / ");
-      text = "Заявка на бесплатный тест EDEN Terminal\nИмя: " + name + "\nКонтакт: " + contact + "\nОпыт: " + f.experience.value +
-        "\nХочу проверить: " + f.goal.value + (src ? "\nИсточник: " + src : "");
+      text = "Заявка на бесплатный тест EDEN Terminal\nИмя: " + name + "\nКонтакт: " + contact + (exp ? "\nОпыт: " + exp : "") +
+        (goal ? "\nХочу проверить: " + goal : "") + (src ? "\nИсточник: " + src : "");
       var url = "https://t.me/" + tg + "?text=" + encodeURIComponent(text);
       if (CFG.endpoint) {
         try {
           fetch(CFG.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
-            body: JSON.stringify({ name: name, contact: contact, experience: f.experience.value, goal: f.goal.value, utm: utm,
+            body: JSON.stringify({ name: name, contact: contact, experience: exp, goal: goal, utm: utm, form: where,
               page: location.pathname, ts: Math.round(Date.now() / 1000), website: "" }) }).catch(function () { /* Telegram still works */ });
         } catch (err) { /* ignore */ }
       }
@@ -606,14 +597,26 @@
       $$(".bad", form).forEach(function (el) { el.classList.remove("bad"); });
       form.classList.add("sent");
       $$("input,select,button[type=submit]", form).forEach(function (el) { if (!el.closest(".done")) el.disabled = true; });
-      track("lead", { experience: f.experience.value, goal: f.goal.value });
+      track("lead", { form: where, experience: exp, goal: goal });
       var w = window.open(url, "_blank"); if (w) w.opener = null;
       done.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
-    $("#copyMsg").addEventListener("click", function () {
-      var b = this, ok = function () { b.textContent = "Скопировано. Вставьте в чат @" + tg; };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { b.textContent = text; });
-      else b.textContent = text;
+    copy.addEventListener("click", function () {
+      var ok = function () { copy.textContent = "Скопировано. Вставьте в чат @" + tg; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { copy.textContent = text; });
+      else copy.textContent = text;
     });
-  }
+  });
+
+  /* a «Бесплатный тест» button pressed while the first screen's form is in view points at that form, not at the page's end */
+  var heroForm = $("#heroForm");
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#apply"]');
+    if (!a || !heroForm || heroForm.classList.contains("sent")) return;
+    var r = heroForm.getBoundingClientRect();
+    if (r.bottom < 140 || r.top > window.innerHeight * 0.75) return;
+    e.preventDefault();
+    heroForm.classList.remove("nudge"); void heroForm.offsetWidth; heroForm.classList.add("nudge");
+    heroForm.elements.name.focus({ preventScroll: false });
+  });
 })();

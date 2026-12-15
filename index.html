@@ -56,33 +56,36 @@
       </h1>
       <p class="lead rv" data-rv="up" data-d="260">
         EDEN Terminal проводит каждую стратегию по воронке: <b>виртуальный счёт → допуск → демо Bybit → ваш реальный счёт</b>.
-        Журнал сделок открыт целиком, и плюсы, и минусы. Ниже последние 50 сделок каждой стратегии, без отбора.
+        <span class="lead-more">Журнал сделок открыт целиком: последние 50 сделок каждой стратегии лежат ниже.</span>
       </p>
-      <div class="cta-row rv" data-rv="up" data-d="380">
-        <a class="btn btn-lg magnet" href="#apply" data-track="cta_hero">Получить бесплатный тест <span class="arr">→</span></a>
-        <a class="btn btn-ghost btn-lg" href="#proof" data-track="cta_hero_proof">Смотреть сделки <span class="arr">↓</span></a>
+      <div class="cta-row hero-links rv" data-rv="up" data-d="380">
+        <a class="btn btn-ghost" href="#funnel" data-track="cta_hero_funnel">Как устроена воронка <span class="arr">↓</span></a>
+        <a class="btn btn-ghost" href="#proof" data-track="cta_hero_proof">Смотреть сделки <span class="arr">↓</span></a>
       </div>
-      <p class="micro rv" data-rv="up" data-d="460">Для теста не нужны реальные деньги. Прошлые результаты не гарантируют будущих.</p>
     </div>
 
-    <div class="hero-visual" aria-label="Три счёта терминала">
-      <div class="acc acc-virt" data-depth="1">
-        <div class="acc-h"><span class="pill virt">Виртуальный</span><small>денег нет · комиссия и проскальзывание есть</small></div>
-        <div class="acc-n n"><span data-bind="funnel.virtual.trades" data-fmt="int" data-count>39 349</span></div>
-        <div class="acc-s">закрытых сделок в журнале</div>
-        <div class="mini-tape" id="heroTape" aria-hidden="true"></div>
-      </div>
-      <div class="acc acc-demo" data-depth="2">
-        <div class="acc-h"><span class="pill demo">Демо Bybit</span><small>настоящая биржа · деньги ненастоящие</small></div>
-        <div class="acc-n n"><span data-bind="funnel.demo.trades" data-fmt="int" data-count>126</span></div>
-        <div class="acc-s">сделок с биржевыми стопами</div>
-      </div>
-      <div class="acc acc-real" data-depth="3">
-        <div class="acc-h"><span class="pill real">Реальный</span><small>решение принимаете вы</small></div>
-        <div class="acc-n n"><span data-bind="funnel.real.trades" data-fmt="int" data-count>114</span></div>
-        <div class="acc-s">сделок на маленьких суммах</div>
-      </div>
-      <svg class="flow-line" viewBox="0 0 400 520" aria-hidden="true"><path d="M60 70 C 330 120, 70 250, 330 300 S 120 430, 300 470" /></svg>
+    <div class="hero-visual">
+      <form class="form lead-form hero-form" id="heroForm" data-form="hero" novalidate autocomplete="on">
+        <div class="form-h"><b>Заявка на бесплатный тест</b><span>Набираем 50 участников. Реальные деньги не нужны.</span></div>
+        <label class="f"><span>Как вас зовут</span><input name="name" type="text" required maxlength="60" autocomplete="given-name" placeholder="Имя"></label>
+        <label class="f"><span>Telegram или телефон</span><input name="contact" type="text" required maxlength="80" autocomplete="off" placeholder="@username или +7…"></label>
+        <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="chk"><input name="consent" type="checkbox" required><span>Согласен(на) на обработку контактов для связи по тесту.</span></label>
+        <button class="btn btn-lg btn-block magnet" type="submit" data-track="form_submit_hero">Получить бесплатный тест <span class="arr">→</span></button>
+        <p class="form-msg" role="status" aria-live="polite"></p>
+        <div class="done" hidden>
+          <b>Заявка готова.</b>
+          <p>Осталось одно действие: откройте Telegram и нажмите «Отправить», так мы получим сообщение.</p>
+          <a class="btn btn-lg btn-block tg-link" href="#" target="_blank" rel="noopener">Открыть Telegram <span class="arr">→</span></a>
+          <button class="linklike copy-msg" type="button">Скопировать текст заявки</button>
+        </div>
+        <ol class="mini-path" aria-label="Сделок в журнале терминала по счетам">
+          <li class="virt"><span>Виртуальный</span><b class="n" data-bind="funnel.virtual.trades" data-fmt="int" data-count>39 349</b></li>
+          <li class="demo" data-optional><span>Демо Bybit</span><b class="n" data-bind="funnel.demo.trades" data-fmt="int" data-count>126</b></li>
+          <li class="real" data-optional><span>Реальный</span><b class="n" data-bind="funnel.real.trades" data-fmt="int" data-count>114</b></li>
+        </ol>
+        <p class="form-foot">Ответим в Telegram. Прошлые результаты не гарантируют будущих.</p>
+      </form>
     </div>
   </div>
 
@@ -343,7 +346,7 @@
       <ul class="mini-ticks rv" data-rv="up" data-d="240"><li>Набираем 50 участников теста</li><li>Реальные деньги не нужны</li><li>Ответ придёт в Telegram</li></ul>
     </div>
 
-    <form class="form rv" data-rv="right" id="leadForm" novalidate autocomplete="on">
+    <form class="form lead-form rv" data-rv="right" data-form="bottom" novalidate autocomplete="on">
       <label class="f"><span>Как вас зовут</span><input name="name" type="text" required maxlength="60" autocomplete="given-name" placeholder="Имя"></label>
       <label class="f"><span>Telegram или телефон</span><input name="contact" type="text" required maxlength="80" autocomplete="off" placeholder="@username или +7…"></label>
       <div class="f-row">
@@ -355,12 +358,12 @@
       <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="chk"><input name="consent" type="checkbox" required><span>Согласен(на) на обработку контактов для связи по тесту. Понимаю, что результаты прошлых сделок не гарантируют будущих.</span></label>
       <button class="btn btn-lg btn-block magnet" type="submit" data-track="form_submit">Получить бесплатный тест <span class="arr">→</span></button>
-      <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
-      <div class="done" id="formDone" hidden>
+      <p class="form-msg" role="status" aria-live="polite"></p>
+      <div class="done" hidden>
         <b>Заявка готова.</b>
         <p>Осталось одно действие: откройте Telegram и нажмите «Отправить», так мы получим сообщение.</p>
-        <a class="btn btn-lg btn-block" id="tgLink" href="#" target="_blank" rel="noopener">Открыть Telegram <span class="arr">→</span></a>
-        <button class="linklike" type="button" id="copyMsg">Скопировать текст заявки</button>
+        <a class="btn btn-lg btn-block tg-link" href="#" target="_blank" rel="noopener">Открыть Telegram <span class="arr">→</span></a>
+        <button class="linklike copy-msg" type="button">Скопировать текст заявки</button>
       </div>
     </form>
   </div>
