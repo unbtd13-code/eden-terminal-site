@@ -186,7 +186,7 @@
     });
     c.addEventListener("pointerleave", function () { c.style.transition = ""; c.style.transform = ""; });
   }
-  $$(".card").forEach(tiltify);
+  $$(".card, .sch").forEach(tiltify);
   if (fine) {
     $$(".magnet").forEach(function (b) {
       b.addEventListener("pointermove", function (e) {
@@ -652,7 +652,7 @@
         if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id); });
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
-    ["funnel", "gate", "proof", "safety", "faq"].forEach(function (id) { var el = document.getElementById(id); if (el) navIo.observe(el); });
+    ["funnel", "gate", "proof", "safety", "faq", "school"].forEach(function (id) { var el = document.getElementById(id); if (el) navIo.observe(el); });
   }
 
   /* ---------- the form ---------- */
